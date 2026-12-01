@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="description" content="Výkon rezistoru v obvodu: děliče napětí a proudu, transfigurace hvězda–trojúhelník a superpozice. Náhodné hodnoty, kontrola výsledků a postup řešení s překreslenými obvody.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Děliče, transfigurace, superpozice – procvičování</title>
+<style>
+:root{--teal:#00a79d;--tealD:#008a82;--bg:#f5f5f5;--ink:#1d2125;--grey:#6a737b;--ok:#2e7d32;--bad:#c62828}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:#fff;line-height:1.5}
+a{color:var(--teal);cursor:pointer;text-decoration:none}a:hover{text-decoration:underline}
+header{background:var(--bg);padding:20px 8vw 18px}
+.crumbs{font-size:15px;color:var(--grey)}.crumbs b{color:var(--ink);font-weight:400}
+h1{margin:10px 0 0;font-size:34px;display:flex;align-items:center;gap:14px}
+main{padding:28px 8vw 60px}
+.info{background:#f8f9fa;border-radius:8px;padding:20px;margin-bottom:26px}
+.btn{background:var(--teal);color:#fff;border:0;border-radius:8px;padding:13px 28px;font-size:17px;font-weight:600;cursor:pointer;font-family:inherit}
+.btn:hover{background:var(--tealD)}.btn.g{background:#6c757d;padding:10px 22px;font-size:16px}.btn.g:hover{background:#565e64}
+.btn.o{background:#fff;color:var(--tealD);border:1px solid var(--teal);padding:9px 16px;font-size:15px;font-weight:500;margin:4px 6px 4px 0}
+.btn.o:hover{background:#e6f6f5}
+.layout{display:grid;grid-template-columns:1fr 280px;gap:40px}
+@media(max-width:800px){.layout{grid-template-columns:1fr}}
+.q{border-bottom:1px solid #ddd;padding:26px 0}
+.qh{display:flex;flex-wrap:wrap;gap:12px 40px;align-items:baseline;margin-bottom:22px}
+.qh h2{margin:0;font-size:28px;font-weight:500}.qh span{font-size:15px}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:#b26a00}
+.qt{margin:18px 0}.qt p{margin:.5em 0}
+.hint{font-size:14px;color:var(--grey);margin:14px 0 6px;font-style:italic}
+input[type=text]{border:1px solid #adb5bd;border-radius:8px;padding:11px;font-size:17px;width:150px;font-family:inherit}
+input[type=text]:disabled{background:#e9ecef}
+input.right{border-color:var(--ok)}input.wrong{border-color:var(--bad)}
+.row{margin:10px 0;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.flds .lbl{display:inline-block;min-width:70px}
+.mark{font-weight:700}
+.nav h3{font-size:22px;margin:0 0 14px}
+.grid{display:flex;flex-wrap:wrap;gap:6px}
+.grid button{width:44px;height:40px;background:#fff;border:1px solid #adb5bd;font-size:15px;cursor:pointer;font-family:inherit}
+.grid button.cur{border:2px solid #000}.grid button.done{background:#d6dde2}
+.grid button.r{border-color:var(--ok);background:#e6f4e7}.grid button.w{border-color:var(--bad);background:#fbe9e9}.grid button.h{border-color:#e0a800;background:#fff7e0}
+.timer{display:inline-block;border:1px solid #d32f2f;padding:8px 12px;margin-bottom:12px}
+table.sum{border-collapse:collapse;width:100%;margin-bottom:10px}
+table.sum th{text-align:right;color:var(--teal);padding:6px 14px;width:140px;font-weight:600}
+table.sum td{padding:6px 14px}table.sum tr{border-top:1px solid #ddd}table.sum tr:last-child{border-bottom:1px solid #ddd}
+.tabs{display:flex;gap:22px;margin-bottom:20px;border-bottom:1px solid #ddd;flex-wrap:wrap}
+.tabs a{padding:8px 2px;color:var(--grey)}.tabs a.on{color:var(--teal);border-bottom:3px solid var(--teal)}
+.foot{display:flex;justify-content:space-between;margin-top:26px;gap:10px}
+details.sol{margin-top:14px;background:#eef8f7;border-left:4px solid var(--teal);border-radius:6px;padding:10px 16px}
+details.sol summary{cursor:pointer;font-weight:600;color:var(--tealD)}
+details.sol ol{margin:10px 0 4px;padding-left:22px}details.sol li{margin:8px 0;line-height:1.9}
+.why{color:var(--grey);font-size:14.5px;display:block;line-height:1.5;margin-top:2px}
+.tag{background:#eef1f3;color:var(--grey);border-radius:20px;padding:2px 12px;font-size:13px!important}
+.f{font-family:"Cambria Math",Cambria,"Times New Roman",serif;font-size:1.07em}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .12em;line-height:1.15;font-size:.95em}
+.fr>span{padding:0 .22em}.fr>span:first-child{border-bottom:1.5px solid currentColor;padding-bottom:.08em}.fr>span:last-child{padding-top:.08em}
+.box{display:inline-block;background:#fff;border:1px solid #9fd3cf;border-radius:6px;padding:2px 10px;margin:2px 4px 2px 0}
+.res{margin-top:10px;padding-top:8px;border-top:1px dashed #9fd3cf}
+svg.ckt{display:block;max-width:100%;height:auto;background:#fff;border:1px solid #e3e7ea;border-radius:6px;margin:8px 0}
+svg.ckt text{font-family:"Segoe UI",Arial,sans-serif;font-size:15px;fill:#1d2125}
+svg.ckt .n{font-weight:600}svg.ckt .v{font-size:13px;fill:#6a737b}svg.ckt .e{font-weight:700;fill:#c2410c}
+.th{border-bottom:1px solid #ddd;padding:18px 0}.th h3{margin:0 0 8px;font-size:21px}.th h4{margin:14px 0 4px;font-size:17px}.th p{margin:.4em 0}
+.th .ex{background:#eef8f7;border-left:4px solid var(--teal);border-radius:6px;padding:10px 16px;margin:10px 0}
+.th .ex ol,.th ul{margin:6px 0;padding-left:22px}
+</style>
+</head>
+<body>
+<header>
+  <div class="crumbs"><a href="../../index.html?p=toi">← Výběr testu</a> &nbsp;|&nbsp; TOI / Příklady k procvičení / <b>Děliče, transfigurace, superpozice</b></div>
+  <h1>Děliče, transfigurace, superpozice</h1>
+</header>
+<main id="app"></main>
+<script>
+/* ===== pomocné funkce: čísla, zlomky, jednotky ===== */
+const Ri=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const pick=a=>a[Ri(0,a.length-1)];
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Ri(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const nf=(x,s)=>{if(!isFinite(x))return '?';const r=Math.abs(x)>=1000?String(Math.round(x)):String(Number(x.toPrecision(s||4)));return r.replace('.',',').replace('-','−')};
+const n3=x=>(Math.round(x*1000)/1000).toFixed(3).replace('.',',').replace('-','−');
+const fr=(a,b)=>'<span class="fr"><span>'+a+'</span><span>'+b+'</span></span>';
+const par=(a,b)=>a*b/(a+b);
+const R=i=>'<i>R</i><sub>'+i+'</sub>';
+const fO=x=>nf(x)+' Ω';
+const fV=x=>nf(x)+' V';
+const fA=x=>Math.abs(x)>=1?nf(x)+' A':nf(x*1000)+' mA';
+const E12=[10,12,15,18,22,27,33,39,47,56,68,82,100,120,150,180,220,270,330,390,470];
+const UNIT={kW:1e-3,W:1,mW:1e3};
+function unit(P,u){if(!u)u=P>=1000?'kW':P>=1?'W':'mW';return{u,v:P*UNIT[u]}}
+function conv(P,un){return `<i>P</i> = ${nf(P,5)} W`+(un.u==='W'?'':` = ${nf(un.v,5)} ${un.u}`)+` ≈ <b>${n3(un.v)} ${un.u}</b>`}
+const ol=a=>'<ol>'+a.map(s=>'<li>'+s+'</li>').join('')+'</ol>';
+const why=t=>'<span class="why">→ '+t+'</span>';
+
+/* ===== kreslení obvodů ===== */
+const K='#333',HL='#c2410c';
+const DEF='<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9z" fill="#333"/></marker></defs>';
+const SVG=(h,s)=>`<svg class="ckt" viewBox="0 0 680 ${h}" width="560">${DEF}${s}</svg>`;
+const w=(a,b,c,d,col)=>`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="${col||K}" stroke-width="1.6"/>`;
+const dot=(x,y)=>`<circle cx="${x}" cy="${y}" r="3.5" fill="${K}"/>`;
+const tx=(x,y,t,c,a)=>`<text class="${c||''}" x="${x}" y="${y}" text-anchor="${a||'start'}">${t}</text>`;
+const RF=h=>h?`fill="#fde3d9" stroke="${HL}" stroke-width="2"`:`fill="#fff" stroke="${K}" stroke-width="1.6"`;
+function rv(x,y1,y2,n,o){const m=(y1+y2)/2,L=o.L[n]||'',e=o.E[n]||'';return w(x,y1,x,m-25)+w(x,m+25,x,y2)+`<rect x="${x-11}" y="${m-25}" width="22" height="50" ${RF(o.H.includes(n))}/>`+tx(x+18,m-4,nm(n),'n')+tx(x+18,m+13,L,'v')+(e?tx(x+18,m+31,e,'e'):'')}
+function rh(x1,x2,y,n,o){const m=(x1+x2)/2,L=o.L[n]||'',e=o.E[n]||'';return w(x1,y,m-32,y)+w(m+32,y,x2,y)+`<rect x="${m-32}" y="${y-11}" width="64" height="22" ${RF(o.H.includes(n))}/>`+tx(m,y-18,nm(n),'n','middle')+tx(m,y+28,L,'v','middle')+(e?tx(m,y+46,e,'e','middle'):'')}
+const nm=n=>n.replace(/^R(.*)$/,'R<tspan font-size="11" dy="4">$1</tspan>');
+function isrc(x,y,l,d){const a=d==='up'?[y+11,y-9]:[y-11,y+9];return `<circle cx="${x}" cy="${y}" r="18" fill="#fff" stroke="${K}" stroke-width="1.6"/>`+`<line x1="${x}" y1="${a[0]}" x2="${x}" y2="${a[1]}" stroke="${K}" stroke-width="1.6" marker-end="url(#ar)"/>`+tx(x+26,y+5,l)}
+function usrc(x,y,l){return `<circle cx="${x}" cy="${y}" r="18" fill="#fff" stroke="${K}" stroke-width="1.6"/>`+`<line x1="${x+28}" y1="${y-13}" x2="${x+28}" y2="${y+10}" stroke="${K}" stroke-width="1.6" marker-end="url(#ar)"/>`+tx(x+40,y+5,l)}
+function ushs(x,y,l){return `<circle cx="${x}" cy="${y}" r="18" fill="#fff" stroke="${K}" stroke-width="1.6"/>`+`<line x1="${x-14}" y1="${y-28}" x2="${x+12}" y2="${y-28}" stroke="${K}" stroke-width="1.6" marker-end="url(#ar)"/>`+tx(x,y+38,l,'','middle')}
+const O=o=>Object.assign({L:{},E:{},H:[],src:''},o||{});
+
+/* 1a: zdroj proudu, R1 + (R2∥R3), paralelně R4 */
+function c1a(k,o){o=O(o);let s=isrc(80,150,o.src||'I<tspan font-size="11" dy="4">i</tspan>','down')+w(80,60,80,132)+w(80,168,80,240)+w(80,60,520,60)+w(80,240,520,240)+rv(520,60,240,'R4',o)+dot(520,60)+dot(520,240);
+ if(k===0)s+=rv(260,60,150,'R1',o)+dot(260,150)+rv(260,150,240,'R2',o)+w(260,150,380,150)+rv(380,150,240,'R3',o)+dot(260,60)+dot(260,240)+dot(380,240);
+ if(k===1)s+=rv(260,60,150,'R1',o)+rv(260,150,240,'R23',o)+dot(260,60)+dot(260,240);
+ if(k===2)s+=rv(300,60,240,'RB',o)+dot(300,60)+dot(300,240);
+ return SVG(290,s)}
+/* 1b: zdroj napětí, (R1+R2)∥R3 v sérii s R4 */
+function c1b(k,o){o=O(o);let s=usrc(80,160,o.src||'U<tspan font-size="11" dy="4">i</tspan>')+w(80,80,80,142)+w(80,178,80,240)+w(80,240,560,240)+w(80,80,180,80)+w(480,80,560,80)+rv(560,80,240,'R4',o);
+ if(k===0)s+=w(180,50,180,110)+w(480,50,480,110)+dot(180,80)+dot(480,80)+rh(180,330,50,'R1',o)+rh(330,480,50,'R2',o)+rh(180,480,110,'R3',o)+tx(170,86,'A','n','end')+tx(490,86,'B','n');
+ if(k===1)s+=w(180,50,180,110)+w(480,50,480,110)+dot(180,80)+dot(480,80)+rh(180,480,50,'R12',o)+rh(180,480,110,'R3',o)+tx(170,86,'A','n','end')+tx(490,86,'B','n');
+ if(k===2)s+=rh(180,480,80,'R123',o)+tx(170,72,'A','n','end')+tx(490,72,'B','n');
+ return SVG(280,s)}
+/* 2a: hvězda R1,R2,R3 v uzlu T; R4 (L–M), R5 (M–P); zdroj napětí L–P */
+function c2a(k,o){o=O(o);let s=ushs(320,260,o.src||'U<tspan font-size="11" dy="4">i</tspan>')+w(120,170,120,260)+w(520,170,520,260)+w(120,260,302,260)+w(338,260,520,260)+tx(108,192,'L','n','end')+tx(532,192,'P','n');
+ if(k===0)s+=w(120,40,520,40)+dot(320,40)+rv(120,40,170,'R1',o)+rv(320,40,170,'R2',o)+rv(520,40,170,'R3',o)+rh(120,320,170,'R4',o)+rh(320,520,170,'R5',o)+dot(120,170)+dot(320,170)+dot(520,170)+tx(330,32,'T','n')+tx(328,194,'M','n');
+ if(k===1)s+=w(120,40,120,170)+w(520,40,520,170)+rh(120,520,40,'RLP',o)+w(320,105,320,170)+rh(120,320,105,'RLM',o)+rh(320,520,105,'RMP',o)+rh(120,320,170,'R4',o)+rh(320,520,170,'R5',o)+dot(120,105)+dot(520,105)+dot(320,170)+dot(120,170)+dot(520,170)+tx(328,194,'M','n');
+ if(k===2)s+=w(120,40,120,170)+w(520,40,520,170)+rh(120,520,40,'RLP',o)+rh(120,320,170,'RA',o)+rh(320,520,170,'RB',o)+tx(328,194,'M','n');
+ return SVG(310,s)}
+/* 2b: zdroj proudu L→T; R2 (T–M), R3 (T–P), trojúhelník R4 (L–M), R5 (M–P), R6 (L–P) */
+function c2b(k,o){o=O(o);let s=w(120,40,520,40)+isrc(120,95,o.src||'I<tspan font-size="11" dy="4">i</tspan>','up')+w(120,40,120,77)+w(120,113,120,150)+tx(330,30,'T','n')+tx(108,172,'L','n','end')+tx(532,172,'P','n')+rv(320,40,150,'R2',o)+rv(520,40,150,'R3',o)+dot(320,40);
+ if(k===0)s+=rh(120,320,150,'R4',o)+rh(320,520,150,'R5',o)+w(120,150,120,260)+w(520,150,520,260)+rh(120,520,260,'R6',o)+dot(120,150)+dot(320,150)+dot(520,150)+tx(328,174,'M','n');
+ if(k===1)s+=w(120,150,120,240)+rh(120,320,240,'RL',o)+rv(320,150,240,'RM',o)+w(520,150,520,240)+rh(320,520,240,'RP',o)+dot(320,240)+tx(330,266,'S','n')+tx(308,172,'M','n','end');
+ return SVG(310,s)}
+/* superpozice: Ui1 + Ri1 → uzel, R a Ri2 paralelně, Ii2 */
+function csup(mode,o,dir){o=O(o);let s='';
+ if(mode!=='i')s+=usrc(80,150,o.su||'U<tspan font-size="11" dy="4">i1</tspan>')+w(80,60,80,132)+w(80,168,80,240);else s+=w(80,60,80,240,HL)+tx(90,155,'zkrat','e');
+ s+=rh(80,240,60,'Ri1',o)+w(240,60,450,60)+w(80,240,450,240)+rv(300,60,240,'R',o)+rv(450,60,240,'Ri2',o)+dot(300,60)+dot(300,240);
+ if(mode!=='u')s+=w(450,60,570,60)+w(450,240,570,240)+w(570,60,570,132)+w(570,168,570,240)+isrc(570,150,o.si||'I<tspan font-size="11" dy="4">i2</tspan>',dir)+dot(450,60)+dot(450,240);
+ else s+=tx(520,155,'I<tspan font-size="11" dy="4">i2</tspan> rozpojen','e');
+ return SVG(280,s)}
+
+/* ===== generátory příkladů ===== */
+const F=(l,v,u)=>({l,v,u:u||''});
+const Q=(html,fields,sol)=>({html,fields,sol});
+function zad(t,vals,src,un){return `Určete výkon rezistoru ${R(t)}, znáte-li ${vals.map(([n,v])=>R(n)+' = '+nf(v)+' Ω').join(', ')}, ${src}. Výsledek uveďte v jednotce (${un}).`}
+
+const GEN={
+d1a:{n:'Dělič proudu',cat:'del',rnd:()=>({R:[pick(E12),pick(E12),pick(E12),pick(E12)],I:pick([0.2,0.5,1,2,5,10]),t:Ri(1,4)}),
+ make(p){const[R1,R2,R3,R4]=p.R,I=p.I,t=p.t;
+ const R23=par(R2,R3),B=R1+R23,IB=I*R4/(R4+B),I4=I-IB,UM=IB*R23;
+ const P=[R1*IB*IB,UM*UM/R2,UM*UM/R3,R4*I4*I4][t-1],un=unit(P,p.unit);
+ const S=[`<b>Rozbor:</b> ${R(2)} a ${R(3)} jsou připojené mezi stejné dva uzly (prostřední uzel a spodní vodič), takže jsou <b>paralelně</b>. ${R(1)} je s nimi <b>v sérii</b>. Celá tahle větev je paralelně s ${R(4)} i se zdrojem proudu.`,
+  `<b>Sloučím ${R(2)} ∥ ${R(3)}:</b> &nbsp;<span class="f">${R(23)} = ${fr(R(2)+'·'+R(3),R(2)+' + '+R(3))} = ${fr(R2+'·'+R3,R2+' + '+R3)} = ${fO(R23)}</span>`+why(`Dva odpory nahradím jedním. Do levé větve teče pořád stejný proud a ${R(1)} se nezměnil.`)+c1a(1,{L:{R1:R1+' Ω',R23:fO(R23),R4:R4+' Ω'},H:['R23'],src:'I<tspan font-size="11" dy="4">i</tspan> = '+nf(I)+' A'}),
+  `<b>Sloučím sérii ${R(1)} + ${R(23)}:</b> &nbsp;<span class="f">${R('B')} = ${R1} + ${nf(R23)} = ${fO(B)}</span>`+why('Zbyly dvě paralelní větve napájené zdrojem proudu. To je <b>dělič proudu</b>.')+c1a(2,{L:{RB:fO(B),R4:R4+' Ω'},H:['RB'],src:'I<tspan font-size="11" dy="4">i</tspan> = '+nf(I)+' A'}),
+  `<b>Dělič proudu</b> (do větve jde proud úměrný odporu té <i>druhé</i> větve): <br><span class="f"><i>I</i><sub>B</sub> = <i>I</i><sub>i</sub> · ${fr(R(4),R(4)+' + '+R('B'))} = ${nf(I)} · ${fr(R4,R4+' + '+nf(B))} = ${fA(IB)}</span>, &nbsp; <span class="f"><i>I</i><sub>4</sub> = <i>I</i><sub>i</sub> − <i>I</i><sub>B</sub> = ${fA(I4)}</span>`+why('Menší odpor dostane větší proud. Kontrola: obě části dají dohromady zpět I<sub>i</sub>.')];
+ if(t===1)S.push(`<b>Výkon ${R(1)}:</b> ${R(1)} je ve větvi B v sérii, takže jím teče celý proud <i>I</i><sub>B</sub>.<br><span class="f"><i>P</i><sub>1</sub> = ${R(1)}·<i>I</i><sub>B</sub>² = ${R1} · ${nf(IB)}²</span> &nbsp; → &nbsp; ${conv(P,un)}`);
+ if(t===2||t===3)S.push(`<b>Napětí na paralelní dvojici:</b> <span class="f"><i>U</i><sub>23</sub> = <i>I</i><sub>B</sub>·${R(23)} = ${nf(IB)} · ${nf(R23)} = ${fV(UM)}</span>`+why(`${R(2)} a ${R(3)} jsou paralelně, takže mají <b>stejné napětí</b>. Proto počítám přes napětí.`),
+  `<b>Výkon ${R(t)}:</b> <span class="f"><i>P</i><sub>${t}</sub> = ${fr('<i>U</i><sub>23</sub>²',R(t))} = ${fr(nf(UM)+'²',t===2?R2:R3)}</span> &nbsp; → &nbsp; ${conv(P,un)}`);
+ if(t===4)S.push(`<b>Výkon ${R(4)}:</b> <span class="f"><i>P</i><sub>4</sub> = ${R(4)}·<i>I</i><sub>4</sub>² = ${R4} · ${nf(I4)}²</span> &nbsp; → &nbsp; ${conv(P,un)}`);
+ return Q(zad(t,[[1,R1],[2,R2],[3,R3],[4,R4]],'<i>I</i><sub>i</sub> = '+nf(I)+' A',un.u)+c1a(0),[F('<i>P</i><sub>'+t+'</sub> =',un.v,un.u)],ol(S))}},
+
+d1b:{n:'Dělič napětí',cat:'del',rnd:()=>({R:[pick(E12),pick(E12),pick(E12),pick(E12)],U:pick([5,9,10,12,15,24]),t:Ri(1,4)}),
+ make(p){const[R1,R2,R3,R4]=p.R,U=p.U,t=p.t;
+ const R12=R1+R2,R123=par(R12,R3),Rc=R123+R4,I=U/Rc,UAB=I*R123,I12=UAB/R12,U4=I*R4;
+ const P=[R1*I12*I12,R2*I12*I12,UAB*UAB/R3,R4*I*I][t-1],un=unit(P,p.unit),src='U<tspan font-size="11" dy="4">i</tspan> = '+nf(U)+' V';
+ const S=[`<b>Rozbor:</b> ${R(1)} a ${R(2)} leží za sebou na horní cestě z A do B (<b>série</b>). ${R(3)} vede také z A do B, takže je s nimi <b>paralelně</b>. Za uzlem B je ${R(4)} v sérii se vším.`,
+  `<b>Sloučím sérii:</b> <span class="f">${R(12)} = ${R(1)} + ${R(2)} = ${R1} + ${R2} = ${fO(R12)}</span>`+c1b(1,{L:{R12:fO(R12),R3:R3+' Ω',R4:R4+' Ω'},H:['R12'],src}),
+  `<b>Sloučím paralelu:</b> <span class="f">${R(123)} = ${fr(R(12)+'·'+R(3),R(12)+' + '+R(3))} = ${fr(R12+'·'+R3,R12+' + '+R3)} = ${fO(R123)}</span>`+why('Mezi A a B zbyl jeden odpor. Obvod je zdroj a dva odpory v sérii, tedy <b>dělič napětí</b>.')+c1b(2,{L:{R123:fO(R123),R4:R4+' Ω'},H:['R123'],src}),
+  `<b>Celkový proud:</b> <span class="f"><i>I</i> = ${fr('<i>U</i><sub>i</sub>',R(123)+' + '+R(4))} = ${fr(nf(U),nf(R123)+' + '+R4)} = ${fA(I)}</span>`+why(`Tenhle proud teče ze zdroje přes ${R(123)} a pak přes ${R(4)}.`),
+  `<b>Napětí mezi A a B:</b> <span class="f"><i>U</i><sub>AB</sub> = <i>I</i>·${R(123)} = ${fV(UAB)}</span>, &nbsp; <span class="f"><i>U</i><sub>4</sub> = <i>I</i>·${R(4)} = ${fV(U4)}</span>`+why(`Kontrola: ${nf(UAB)} + ${nf(U4)} = ${nf(U)} V. Totéž dá přímo dělič: U<sub>AB</sub> = U<sub>i</sub>·R<sub>123</sub>/(R<sub>123</sub>+R<sub>4</sub>).`)];
+ if(t===3)S.push(`<b>Výkon ${R(3)}:</b> ${R(3)} je zapojený přímo mezi A a B, takže je na něm celé <i>U</i><sub>AB</sub>.<br><span class="f"><i>P</i><sub>3</sub> = ${fr('<i>U</i><sub>AB</sub>²',R(3))} = ${fr(nf(UAB)+'²',R3)}</span> &nbsp; → &nbsp; ${conv(P,un)}`);
+ if(t<=2)S.push(`<b>Proud horní cestou:</b> <span class="f"><i>I</i><sub>12</sub> = ${fr('<i>U</i><sub>AB</sub>',R(12))} = ${fr(nf(UAB),R12)} = ${fA(I12)}</span>`+why(`${R(1)} a ${R(2)} jsou v sérii, takže jimi teče stejný proud.`),`<b>Výkon ${R(t)}:</b> <span class="f"><i>P</i><sub>${t}</sub> = ${R(t)}·<i>I</i><sub>12</sub>² = ${t===1?R1:R2} · ${nf(I12)}²</span> &nbsp; → &nbsp; ${conv(P,un)}`);
+ if(t===4)S.push(`<b>Výkon ${R(4)}:</b> teče jím celkový proud. <span class="f"><i>P</i><sub>4</sub> = ${R(4)}·<i>I</i>² = ${R4} · ${nf(I)}²</span> &nbsp; → &nbsp; ${conv(P,un)}`);
+ return Q(zad(t,[[1,R1],[2,R2],[3,R3],[4,R4]],'<i>U</i><sub>i</sub> = '+nf(U)+' V',un.u)+c1b(0),[F('<i>P</i><sub>'+t+'</sub> =',un.v,un.u)],ol(S))}},
+
+t2a:{n:'Hvězda → trojúhelník',cat:'tr',rnd:()=>({R:[pick(E12.slice(0,12)),pick(E12.slice(0,12)),pick(E12.slice(0,12)),pick(E12.slice(0,14)),pick(E12.slice(0,14))],U:pick([5,10,12,24]),t:pick([4,5])}),
+ make(p){const[R1,R2,R3,R4,R5]=p.R,U=p.U,t=p.t;
+ const S0=R1*R2+R2*R3+R3*R1,LM=S0/R3,MP=S0/R1,LP=S0/R2,A=par(R4,LM),B=par(R5,MP),ULM=U*A/(A+B),UMP=U-ULM;
+ const P=t===4?ULM*ULM/R4:UMP*UMP/R5,un=unit(P,p.unit),src='U<tspan font-size="11" dy="4">i</tspan> = '+nf(U)+' V';
+ const S=[`<b>Rozbor:</b> obvod je <b>můstek</b>, nic v něm není čistě v sérii ani paralelně. ${R(1)}, ${R(2)} a ${R(3)} se scházejí v uzlu T, ze kterého nic jiného nevede, takže tvoří <b>hvězdu</b>. Hledaný ${R(t)} v ní není, proto převedu hvězdu na trojúhelník (Y → Δ).`,
+  `<b>Pomocný součet:</b> <span class="f"><i>S</i> = ${R(1)}${R(2)} + ${R(2)}${R(3)} + ${R(3)}${R(1)} = ${R1}·${R2} + ${R2}·${R3} + ${R3}·${R1} = ${nf(S0,6)}</span>`+why('Y → Δ: každý nový odpor = S / protější odpor, tedy ten, který na danou dvojici uzlů nesahá.'),
+  `<b>Odpory trojúhelníku:</b><br><span class="f">${R('LM')} = ${fr('<i>S</i>',R(3))} = ${fr(nf(S0,6),R3)} = ${fO(LM)}</span>, &nbsp; <span class="f">${R('MP')} = ${fr('<i>S</i>',R(1))} = ${fr(nf(S0,6),R1)} = ${fO(MP)}</span>, &nbsp; <span class="f">${R('LP')} = ${fr('<i>S</i>',R(2))} = ${fr(nf(S0,6),R2)} = ${fO(LP)}</span>`+why(`Uzel T zmizel, uzly L, M a P zůstaly a zbytek obvodu změnu nepozná. ${R('LM')} je teď vedle ${R(4)} a ${R('MP')} vedle ${R(5)}, takže jsou paralelně.`)+c2a(1,{L:{RLM:fO(LM),RMP:fO(MP),RLP:fO(LP),R4:R4+' Ω',R5:R5+' Ω'},H:['RLM','RMP','RLP'],src}),
+  `<b>Sloučím paralely:</b> <span class="f">${R('A')} = ${R(4)} ∥ ${R('LM')} = ${fr(R4+'·'+nf(LM),R4+' + '+nf(LM))} = ${fO(A)}</span>, &nbsp; <span class="f">${R('B')} = ${R(5)} ∥ ${R('MP')} = ${fr(R5+'·'+nf(MP),R5+' + '+nf(MP))} = ${fO(B)}</span>`+why(`${R('LP')} leží přímo na ideálním zdroji napětí. Ten drží mezi L a P stále ${nf(U)} V, takže ${R('LP')} na zbytek obvodu <b>nemá vliv</b>. Zbyl dělič napětí.`)+c2a(2,{L:{RA:fO(A),RB:fO(B),RLP:fO(LP)},E:{RLP:'nemá vliv'},H:['RA','RB'],src}),
+  `<b>Dělič napětí:</b> <span class="f"><i>U</i><sub>LM</sub> = <i>U</i><sub>i</sub>·${fr(R('A'),R('A')+' + '+R('B'))} = ${nf(U)} · ${fr(nf(A),nf(A)+' + '+nf(B))} = ${fV(ULM)}</span>, &nbsp; <span class="f"><i>U</i><sub>MP</sub> = ${nf(U)} − ${nf(ULM)} = ${fV(UMP)}</span>`,
+  `<b>Výkon ${R(t)}:</b> ${R(t)} jsem neměnil. Leží mezi ${t===4?'L a M':'M a P'}, takže na něm je <i>U</i><sub>${t===4?'LM':'MP'}</sub>.<br><span class="f"><i>P</i><sub>${t}</sub> = ${fr('<i>U</i>²',R(t))} = ${fr(nf(t===4?ULM:UMP)+'²',t===4?R4:R5)}</span> &nbsp; → &nbsp; ${conv(P,un)}`];
+ return Q(zad(t,[[1,R1],[2,R2],[3,R3],[4,R4],[5,R5]],'<i>U</i><sub>i</sub> = '+nf(U)+' V',un.u)+c2a(0),[F('<i>P</i><sub>'+t+'</sub> =',un.v,un.u)],ol(S))}},
+
+t2b:{n:'Trojúhelník → hvězda',cat:'tr',rnd:()=>({R:{2:pick(E12),3:pick(E12),4:pick(E12),5:pick(E12),6:pick(E12)},I:pick([0.1,0.2,0.24,0.3,0.5,1]),t:pick([2,3])}),
+ make(p){const r=p.R,I=p.I,t=p.t;
+ const s=r[4]+r[5]+r[6],RL=r[4]*r[6]/s,RM=r[4]*r[5]/s,RP=r[5]*r[6]/s,b1=r[2]+RM,b2=r[3]+RP,I2=I*b2/(b1+b2),I3=I-I2;
+ const P=t===2?r[2]*I2*I2:r[3]*I3*I3,un=unit(P,p.unit),src='I<tspan font-size="11" dy="4">i</tspan> = '+nf(I)+' A';
+ const S=[`<b>Rozbor:</b> obvod je <b>můstek</b>. ${R(4)} (L–M), ${R(5)} (M–P) a ${R(6)} (L–P) spojují tři uzly do kruhu, takže tvoří <b>trojúhelník</b>. Hledaný ${R(t)} v něm není, proto převedu trojúhelník na hvězdu (Δ → Y).`,
+  `<b>Součet stran:</b> <span class="f">Σ = ${R(4)} + ${R(5)} + ${R(6)} = ${r[4]} + ${r[5]} + ${r[6]} = ${s} Ω</span>`+why('Δ → Y: odpor u vrcholu = součin dvou stran, které se ho dotýkají / Σ.'),
+  `<b>Odpory hvězdy</b> (nový střed S):<br><span class="f">${R('L')} = ${fr(R(4)+'·'+R(6),'Σ')} = ${fr(r[4]+'·'+r[6],s)} = ${fO(RL)}</span>, &nbsp; <span class="f">${R('M')} = ${fr(R(4)+'·'+R(5),'Σ')} = ${fr(r[4]+'·'+r[5],s)} = ${fO(RM)}</span>, &nbsp; <span class="f">${R('P')} = ${fr(R(5)+'·'+R(6),'Σ')} = ${fr(r[5]+'·'+r[6],s)} = ${fO(RP)}</span>`+why('Teď je vidět, že z T do S vedou vedle sebe dvě větve: '+R(2)+' + '+R('M')+' a '+R(3)+' + '+R('P')+'.')+c2b(1,{L:{R2:r[2]+' Ω',R3:r[3]+' Ω',RL:fO(RL),RM:fO(RM),RP:fO(RP)},H:['RL','RM','RP'],src}),
+  `<b>Dvě větve:</b> <span class="f">větev 1 = ${R(2)} + ${R('M')} = ${r[2]} + ${nf(RM)} = ${fO(b1)}</span>, &nbsp; <span class="f">větev 2 = ${R(3)} + ${R('P')} = ${r[3]} + ${nf(RP)} = ${fO(b2)}</span>`+why(`${R('L')} je v sérii se zdrojem proudu. Zdroj protlačí ${nf(I)} A čímkoliv, co je s ním v sérii, takže ${R('L')} na rozdělení proudu <b>nemá vliv</b>. Zbyl dělič proudu.`)+c2b(1,{L:{RL:fO(RL),RM:fO(RM),RP:fO(RP),R2:r[2]+' Ω',R3:r[3]+' Ω'},E:{RL:'nemá vliv'},H:t===2?['R2','RM']:['R3','RP'],src}),
+  `<b>Dělič proudu:</b> <span class="f"><i>I</i><sub>2</sub> = <i>I</i><sub>i</sub>·${fr('větev 2','větev 1 + větev 2')} = ${nf(I)} · ${fr(nf(b2),nf(b1)+' + '+nf(b2))} = ${fA(I2)}</span>, &nbsp; <span class="f"><i>I</i><sub>3</sub> = ${nf(I)} − ${nf(I2)} = ${fA(I3)}</span>`+why(`Proud větví 1 teče přes ${R(2)}, proud větví 2 přes ${R(3)}.`),
+  `<b>Výkon ${R(t)}:</b> ${R(t)} jsem neměnil, takže tenhle proud jím teče i v původním obvodu.<br><span class="f"><i>P</i><sub>${t}</sub> = ${R(t)}·<i>I</i><sub>${t}</sub>² = ${r[t]} · ${nf(t===2?I2:I3)}²</span> &nbsp; → &nbsp; ${conv(P,un)}`];
+ return Q(zad(t,[2,3,4,5,6].map(i=>[i,r[i]]),'<i>I</i><sub>i</sub> = '+nf(I)+' A',un.u)+c2b(0),[F('<i>P</i><sub>'+t+'</sub> =',un.v,un.u)],ol(S))}},
+
+sup:{n:'Superpozice',cat:'sup',rnd:()=>{for(;;){const p={U:pick([5,10,12,15,20,24,30,50]),Ri1:pick(E12),R:pick(E12),Ri2:pick(E12),I:pick([0.1,0.2,0.3,0.5,1,1.5,2.2]),dir:pick(['up','down'])};
+  const pp=par(p.R,p.Ri2),Up=p.U*pp/(p.Ri1+pp),Upp=p.I/(1/p.Ri1+1/p.R+1/p.Ri2)*(p.dir==='up'?1:-1),Ut=Up+Upp;
+  if(Math.abs(Ut)>0.3*Math.max(Math.abs(Up),Math.abs(Upp)))return p}},
+ make(p){const{U,Ri1,R:Rr,Ri2,I,dir}=p;const sg=dir==='up'?1:-1;
+ const pp=par(Rr,Ri2),Up=U*pp/(Ri1+pp),pa=1/(1/Ri1+1/Rr+1/Ri2),Upp=sg*I*pa,Ut=Up+Upp,P=Ut*Ut/Rr,un=unit(P,p.unit);
+ const L={Ri1:Ri1+' Ω',R:Rr+' Ω',Ri2:Ri2+' Ω'},su='U<tspan font-size="11" dy="4">i1</tspan> = '+nf(U)+' V',si='I<tspan font-size="11" dy="4">i2</tspan> = '+nf(I)+' A';
+ const S=[`<b>Rozbor:</b> v obvodu jsou dva zdroje, použiju <b>superpozici</b>. Napětí <i>U</i> na <i>R</i> spočítám zvlášť od každého zdroje a nakonec obě části <b>sečtu se znaménky</b>. <i>R</i> a <i>R</i><sub>i2</sub> mají společný horní i dolní uzel, takže jsou paralelně.`,
+  `<b>Jen zdroj <i>U</i><sub>i1</sub></b>: zdroj proudu <i>I</i><sub>i2</sub> <b>rozpojím</b> (nulový proud = díra).<br><span class="f"><i>R</i> ∥ <i>R</i><sub>i2</sub> = ${fr(Rr+'·'+Ri2,Rr+' + '+Ri2)} = ${fO(pp)}</span>, &nbsp; <span class="f"><i>U</i>′ = <i>U</i><sub>i1</sub>·${fr('<i>R</i> ∥ <i>R</i><sub>i2</sub>','<i>R</i><sub>i1</sub> + <i>R</i> ∥ <i>R</i><sub>i2</sub>')} = ${nf(U)} · ${fr(nf(pp),Ri1+' + '+nf(pp))} = ${fV(Up)}</span>`+why('Zbyl dělič napětí: R<sub>i1</sub> v sérii s paralelní dvojicí. Šipka U<sub>i1</sub> míří dolů, takže + je nahoře a U′ vychází kladné.')+csup('u',{L,E:{R:"U′ = "+nf(Up)+' V'},H:['R'],su},dir),
+  `<b>Jen zdroj <i>I</i><sub>i2</sub></b>: zdroj napětí <i>U</i><sub>i1</sub> <b>zkratuji</b> (nulové napětí = drát).<br><span class="f"><i>R</i><sub>i1</sub> ∥ <i>R</i> ∥ <i>R</i><sub>i2</sub> = ${fr(1,fr(1,Ri1)+' + '+fr(1,Rr)+' + '+fr(1,Ri2))} = ${fO(pa)}</span>, &nbsp; <span class="f"><i>U</i>″ = ${sg>0?'+':'−'}<i>I</i><sub>i2</sub>·(${R('i1')} ∥ <i>R</i> ∥ ${R('i2')}) = ${sg>0?'+':'−'}${nf(I)} · ${nf(pa)} = ${fV(Upp)}</span>`+why(`Po zkratu vede i R<sub>i1</sub> z horního uzlu do dolního, takže jsou paralelně všechny tři. Šipka I<sub>i2</sub> míří ${dir==='up'?'<b>nahoru</b>: zdroj proud do horního uzlu <b>přidává</b>, takže U″ má stejné znaménko jako U′':'<b>dolů</b>: zdroj proud z horního uzlu <b>odebírá</b>, takže U″ má opačné znaménko než U′'}.`)+csup('i',{L,E:{R:"U″ = "+nf(Upp)+' V'},H:['R'],si},dir),
+  `<b>Součet:</b> <span class="f"><i>U</i> = <i>U</i>′ + <i>U</i>″ = ${nf(Up)} ${Upp<0?'−':'+'} ${nf(Math.abs(Upp))} = ${fV(Ut)}</span>`+why('Sčítají se <b>napětí</b> (nebo proudy), nikdy výkony. Výkon závisí na druhé mocnině, takže P′ + P″ ≠ P.'),
+  `<b>Výkon:</b> <span class="f"><i>P</i> = ${fr('<i>U</i>²','<i>R</i>')} = ${fr(nf(Ut)+'²',Rr)}</span> &nbsp; → &nbsp; ${conv(P,un)}`];
+ const txt=`Určete výkon rezistoru <i>R</i>, znáte-li <i>U</i><sub>i1</sub> = ${nf(U)} V, <i>R</i><sub>i1</sub> = ${Ri1} Ω, <i>R</i> = ${Rr} Ω, <i>I</i><sub>i2</sub> = ${nf(I)} A, <i>R</i><sub>i2</sub> = ${Ri2} Ω. Výsledek uveďte v jednotce (${un.u}).`;
+ return Q(txt+csup('full',{},dir),[F('<i>P</i> =',un.v,un.u)],ol(S))}}
+};
+
+/* příklady přesně ze zadání */
+const ZADANI=[['d1a',{R:[22,39,150,220],I:10,t:1,unit:'kW'}],['d1b',{R:[10,82,100,100],U:5,t:3,unit:'mW'}],
+ ['t2a',{R:[5,10,22,27,47],U:5,t:4,unit:'mW'}],['t2b',{R:{2:63,3:39,4:39,5:56,6:82},I:0.24,t:2,unit:'mW'}],
+ ['sup',{U:50,Ri1:22,R:63,I:2.2,Ri2:39,dir:'down',unit:'W'}],['sup',{U:15,Ri1:56,R:390,I:0.3,Ri2:220,dir:'up',unit:'W'}]];
+
+function makeQ(k,p){const q=GEN[k].make(p||GEN[k].rnd());q.key=k;q.pts=10;return q}
+const CATS={del:{n:'Děliče',k:['d1a','d1b']},tr:{n:'Transfigurace',k:['t2a','t2b']},sup:{n:'Superpozice',k:['sup']}};
+const MODES={test:{n:'Test – děliče, transfigurace, superpozice',min:45}};
+const LABEL={zadani:'Příklady přesně ze zadání (s hodnotami ze cvičení)'};
+function BUILD(m){
+ if(m==='test')return shuf(['d1a','d1b','t2a','t2b','sup','sup'].map(k=>makeQ(k)));
+ if(m==='zadani')return ZADANI.map(([k,p])=>makeQ(k,p));
+ const ks=CATS[m].k;return Array.from({length:4},(_,i)=>makeQ(ks[i%ks.length]))}
+const TABS=[['home','Test'],['theory','Teorie a finty']];
+function HOME(){return `<div class="info"><b>Test – výkon rezistoru: děliče, transfigurace (Y ↔ Δ) a superpozice.</b> Každý pokus má 6 příkladů po 10 bodech: dělič proudu, dělič napětí, hvězda → trojúhelník, trojúhelník → hvězda a 2× superpozice. Zapojení jsou stejná jako na cvičení, hodnoty se pokaždé losují.</div>
+ <button class="btn" onclick="start('test')">Pokus testu</button>
+ <p style="margin-top:30px">Časový limit: 45 min. Výsledek zadej v jednotce ze zadání (kW / W / mW) a zaokrouhli na 3 desetinná místa. Desetinná čárka i tečka fungují, tolerance je 0,5 %. Po kontrole uvidíš u každé úlohy <b>postup řešení</b> s překreslenými obvody.</p>
+ <h3 style="margin-top:34px">Procvičování jednoho typu</h3><p style="color:#6a737b;margin-top:0">4 příklady, bez časového limitu.</p>
+ ${Object.entries(CATS).map(([k,v])=>`<button class="btn o" onclick="start('${k}')">${v.n}</button>`).join('')}
+ <h3 style="margin-top:34px">Příklady ze zadání</h3><p style="color:#6a737b;margin-top:0">Šest příkladů s přesně stejnými hodnotami jako na cvičení. Dobré na kontrolu vlastního postupu.</p>
+ <button class="btn o" onclick="start('zadani')">Otevřít příklady ze zadání</button>`}
+
+const THEORY=`
+<div class="th"><h3>Základ: výkon rezistoru</h3>
+<p class="f" style="font-size:1.2em"><i>P</i> = <i>U</i>·<i>I</i> = <i>R</i>·<i>I</i>² = ${fr('<i>U</i>²','<i>R</i>')}</p>
+<p><b>Finta:</b> když je hledaný rezistor <b>paralelně</b> s něčím, hledej jeho <b>napětí</b> (paralelní prvky ho mají společné) a použij <i>U</i>²/<i>R</i>. Když je <b>v sérii</b>, hledej jeho <b>proud</b> (sériové prvky ho mají společný) a použij <i>R</i>·<i>I</i>².</p>
+<p><b>Jednotky:</b> 1 kW = 1000 W, 1 W = 1000 mW. Výsledek vždy převeď do jednotky ze zadání.</p></div>
+
+<div class="th"><h3>1. Děliče</h3>
+<p><b>Jak číst obvod:</b> nekoukej na tvar obrázku, ale na <b>uzly</b> (tečky). Rezistory mezi stejnou dvojicí uzlů jsou <b>paralelně</b>. Rezistory, mezi kterými je uzel bez další odbočky, jsou <b>v sérii</b>.</p>
+<p class="f"><b>Série:</b> <i>R</i> = <i>R</i><sub>1</sub> + <i>R</i><sub>2</sub> &nbsp; &nbsp; <b>Paralela:</b> <i>R</i> = ${fr('<i>R</i><sub>1</sub>·<i>R</i><sub>2</sub>','<i>R</i><sub>1</sub> + <i>R</i><sub>2</sub>')}</p>
+<div class="ex"><b>Dělič napětí</b> (zdroj napětí, dva odpory v sérii): <span class="f"><i>U</i><sub>1</sub> = <i>U</i>·${fr('<i>R</i><sub>1</sub>','<i>R</i><sub>1</sub> + <i>R</i><sub>2</sub>')}</span>. Větší odpor dostane víc napětí.<br>
+<b>Dělič proudu</b> (zdroj proudu, dvě paralelní větve): <span class="f"><i>I</i><sub>1</sub> = <i>I</i>·${fr('<i>R</i><sub>2</sub>','<i>R</i><sub>1</sub> + <i>R</i><sub>2</sub>')}</span>, v čitateli je odpor <b>té druhé</b> větve. Menší odpor dostane víc proudu.</div>
+<div class="ex"><b>Postup:</b><ol><li>Pojmenuj uzly (A, B…).</li><li>Postupně slučuj série a paralely, ale <b>hledaný rezistor nech být</b>, nebo ho slučuj jen tak, abys k němu mohl vrátit.</li><li>Až zbudou dvě části, použij dělič.</li><li>Vrať se do původního obvodu: proud nebo napětí, které jsi spočítal, platí i pro hledaný rezistor.</li></ol></div>
+<p><b>Trik se zdroji:</b> cokoli <b>paralelně k ideálnímu zdroji napětí</b> nemá vliv na zbytek obvodu, protože napětí zůstane stejné. Cokoli <b>v sérii s ideálním zdrojem proudu</b> nemá vliv na rozdělení proudu, protože proud zůstane stejný.</p></div>
+
+<div class="th"><h3>2. Transfigurace hvězda ↔ trojúhelník</h3>
+<p><b>Kdy:</b> obvod je <b>můstek</b> a nejde zjednodušit sérií a paralelou. Hledej trojici rezistorů, která tvoří <b>trojúhelník</b> (tři uzly spojené do kruhu) nebo <b>hvězdu</b> (tři rezistory v jednom uzlu, ze kterého nic jiného nevede).</p>
+<p><b>Hlavní finta:</b> převeď tu trojici, <b>ve které hledaný rezistor NENÍ</b>. Hledaný rezistor tak v obvodu zůstane a nemusíš nic počítat zpětně.</p>
+<div class="ex"><b>Y → Δ</b> (hvězda <i>R</i><sub>a</sub>, <i>R</i><sub>b</sub>, <i>R</i><sub>c</sub> u uzlů A, B, C):<br><span class="f"><i>S</i> = <i>R</i><sub>a</sub><i>R</i><sub>b</sub> + <i>R</i><sub>b</sub><i>R</i><sub>c</sub> + <i>R</i><sub>c</sub><i>R</i><sub>a</sub>, &nbsp; <i>R</i><sub>AB</sub> = ${fr('<i>S</i>','<i>R</i><sub>c</sub>')}</span><br>Pomůcka: <b>„součet součinů / protější“</b>. Pro stranu AB dělíš odporem, který na A ani B nesahá.</div>
+<div class="ex"><b>Δ → Y</b> (trojúhelník <i>R</i><sub>AB</sub>, <i>R</i><sub>BC</sub>, <i>R</i><sub>CA</sub>):<br><span class="f"><i>R</i><sub>a</sub> = ${fr('<i>R</i><sub>AB</sub>·<i>R</i><sub>CA</sub>','<i>R</i><sub>AB</sub> + <i>R</i><sub>BC</sub> + <i>R</i><sub>CA</sub>')}</span><br>Pomůcka: <b>„součin sousedů / součet všech“</b>. Bereš dvě strany, které se dotýkají vrcholu A.</div>
+<p><b>Kontrola:</b> po převodu na hvězdu jsou nové odpory vždy menší než ty původní. Po převodu na trojúhelník jsou větší.</p>
+<p>Po převodu obvykle vznikne odpor paralelně ke zdroji napětí nebo v sérii se zdrojem proudu. Podle triku výš ho <b>ignoruj</b>.</p></div>
+
+<div class="th"><h3>3. Superpozice</h3>
+<p><b>Kdy:</b> v obvodu je víc zdrojů. Odezvu (napětí nebo proud) spočítáš zvlášť od každého zdroje a výsledky <b>sečteš se znaménky</b>.</p>
+<div class="ex"><b>Jak „vypnout“ zdroj:</b><ul><li>zdroj <b>napětí</b> → <b>zkrat</b> (drát), protože <i>U</i> = 0,</li><li>zdroj <b>proudu</b> → <b>rozpojení</b> (díra), protože <i>I</i> = 0.</li></ul>
+Vnitřní odpory zdrojů (<i>R</i><sub>i1</sub>, <i>R</i><sub>i2</sub>) v obvodu <b>zůstávají</b>.</div>
+<div class="ex"><b>Postup:</b><ol><li>Nech jen zdroj 1, ostatní vypni a spočítej <i>U</i>′ na hledaném rezistoru (obvykle dělič).</li><li>Nech jen zdroj 2 a spočítej <i>U</i>″.</li><li><i>U</i> = <i>U</i>′ + <i>U</i>″ se správnými znaménky.</li><li>Teprve teď <i>P</i> = <i>U</i>²/<i>R</i>.</li></ol></div>
+<p><b>Nikdy nesčítej výkony!</b> Výkon závisí na druhé mocnině napětí nebo proudu, takže <i>P</i>′ + <i>P</i>″ ≠ <i>P</i>.</p>
+<p><b>Znaménka a šipky</b> (konvence použitá v tomhle testu): šipka napětí zdroje vede <b>od + k −</b>, takže šipka dolů znamená + nahoře. Šipka zdroje proudu ukazuje, kam proud teče uvnitř zdroje: šipka <b>nahoru</b> proud do horního uzlu <b>přidává</b>, šipka <b>dolů</b> ho <b>odebírá</b>. Když zdroje „táhnou“ proti sobě, mají <i>U</i>′ a <i>U</i>″ opačná znaménka.</p>
+<p><b>Finta pro tohle zapojení:</b> když necháš jen zdroj proudu, jsou všechny rezistory paralelně (po zkratu zdroje napětí i <i>R</i><sub>i1</sub>). Pak stačí <i>U</i>″ = <i>I</i>·(<i>R</i><sub>i1</sub> ∥ <i>R</i> ∥ <i>R</i><sub>i2</sub>), kde <i>R</i><sub>i1</sub> ∥ <i>R</i> ∥ <i>R</i><sub>i2</sub> = ${fr(1,fr(1,'<i>R</i><sub>i1</sub>')+' + '+fr(1,'<i>R</i>')+' + '+fr(1,'<i>R</i><sub>i2</sub>'))}.</p></div>`;
+
+/* =================== vyhodnocení =================== */
+function parse(s){s=String(s??'').trim().replace(/\s/g,'').replace(/[−–]/g,'-').replace(/,/g,'.');
+ if(!/^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(s))return NaN;return Number(s)}
+function fOK(f,val){const x=parse(val);if(isNaN(x))return false;return Math.abs(x-f.v)<=Math.max(Math.abs(f.v)*0.005,0.0006)}
+const res=fs=>`<div class="res">Výsledek: ${fs.map(f=>`<span class="box">${f.l} ${n3(f.v)} ${f.u}</span>`).join(' ')}</div>`;
+
+const ST={qs:[],ans:[],checked:[],cur:0,done:false,left:0,t:null,start:null,end:null,view:'home',mode:null};
+const app=document.getElementById('app');
+const fmt=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+const fmtD=d=>d.toLocaleString('cs',{weekday:'long',day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
+const pts=p=>(Math.round(p*100)/100).toFixed(2).replace('.',',');
+
+function start(mode){
+ ST.mode=mode;ST.qs=BUILD(mode);ST.ans=ST.qs.map(q=>q.fields.map(()=>''));
+ ST.checked=ST.qs.map(()=>false);ST.cur=0;ST.done=false;ST.start=new Date();clearInterval(ST.t);
+ if(MODES[mode]){ST.left=MODES[mode].min*60;ST.t=setInterval(()=>{ST.left--;if(ST.left<=0)finish();else{const e=document.getElementById('tm');if(e)e.textContent=fmt(ST.left)}},1000)}
+ ST.view='test';render();window.scrollTo(0,0);
+}
+function finish(){clearInterval(ST.t);ST.done=true;ST.end=new Date();ST.view='review';render();window.scrollTo(0,0)}
+function frac(i){const q=ST.qs[i],a=ST.ans[i];const r=q.fields.map((f,k)=>fOK(f,a[k]));return r.filter(Boolean).length/r.length}
+const score=()=>ST.qs.reduce((s,q,i)=>s+q.pts*frac(i),0);
+const total=()=>ST.qs.reduce((s,q)=>s+q.pts,0);
+
+function qBody(i,show){
+ const q=ST.qs[i],a=ST.ans[i];let h=`<div class="qt">${q.html}</div>`;
+ h+=`<div class="hint">Číselnou hodnotu zadejte bez jednotky s přesností na 3 desetinná místa.</div>`;
+ h+=`<div class="flds">`+q.fields.map((f,k)=>{const r=show&&fOK(f,a[k]);
+  return `<div class="row"><span class="lbl">${f.l}</span><input type="text" inputmode="decimal" autocomplete="off" class="${show?(r?'right':'wrong'):''}" value="${String(a[k]).replace(/"/g,'&quot;')}" ${show?'disabled':''} oninput="ST.ans[${i}][${k}]=this.value;mark(${i})"><span>${f.u}</span>${show?`<span class="${r?'ok':'bad'} mark">${r?'✓':'✗ '+n3(f.v)+' '+f.u}</span>`:''}</div>`}).join('')+`</div>`;
+ if(show)h+=`<details class="sol" ${frac(i)===1?'':'open'}><summary>Postup řešení</summary>${q.sol}${res(q.fields)}</details>`;
+ return h;
+}
+function stat(i,show){const q=ST.qs[i];if(!show)return['Nedokončeno','',`Počet bodů z ${pts(q.pts)}`];
+ const f=frac(i);return[f===1?'Správně':f>0?'Částečně správně':'Nesprávně',f===1?'ok':f>0?'warn':'bad',`Bodů ${pts(q.pts*f)} / ${pts(q.pts)}`]}
+function qBlock(i,review){const q=ST.qs[i],show=review||ST.checked[i],[st,cls,bod]=stat(i,show);
+ return `<section class="q" id="q${i}"><div class="qh"><h2>Úloha <b>${i+1}</b></h2><span class="${cls}">${st}</span><span>${bod}</span><span class="tag">${GEN[q.key].n}</span></div>${qBody(i,show)}</section>`}
+function mark(i){const b=document.querySelectorAll('.grid button')[i];if(b)b.classList.add('done')}
+function navPanel(){return `<aside class="nav"><h3>Navigace testu</h3><div class="grid">${ST.qs.map((q,i)=>{
+  const a=ST.ans[i],filled=a.some(x=>x!=='');let cls;
+  if(ST.done){const f=frac(i);cls=f===1?'r':f>0?'h':'w'}else cls=(i===ST.cur?'cur ':'')+(filled?'done':'');
+  return `<button class="${cls}" onclick="go(${i})">${i+1}</button>`}).join('')}</div><p style="margin-top:16px">${ST.done?`<a onclick="ST.view='home';render()">Zpět na úvod</a>`:`<a onclick="if(confirm('Opravdu dokončit test?'))finish()">Konec testu…</a>`}</p></aside>`}
+function go(i){ST.cur=i;if(ST.done)document.getElementById('q'+i).scrollIntoView({behavior:'smooth'});else{render();window.scrollTo(0,0)}}
+function check(i){ST.checked[i]=true;render()}
+
+const tabs=on=>`<div class="tabs">${TABS.map(([k,t])=>`<a class="${on===k?'on':''}" onclick="ST.view='${k}';render()">${t}</a>`).join('')}</div>`;
+function render(){
+ if(ST.view==='home'){app.innerHTML=tabs('home')+HOME()}
+ else if(ST.view==='theory'){app.innerHTML=tabs('theory')+THEORY}
+ else if(ST.view==='test'){
+  const i=ST.cur,tm=MODES[ST.mode];
+  app.innerHTML=`<div class="layout"><div>${tm?`<div style="text-align:right"><span class="timer">Zbývající čas <span id="tm">${fmt(ST.left)}</span></span></div>`:`<p style="color:#6a737b">${CATS[ST.mode]?'Procvičování: <b>'+CATS[ST.mode].n+'</b>':(LABEL[ST.mode]||'')}</p>`}${qBlock(i,false)}
+  <button class="btn g" onclick="check(${i})">Zkontrolovat</button>
+  <div class="foot"><span>${i>0?`<button class="btn g" onclick="go(${i-1})">Předchozí stránka</button>`:''}</span><span>${i<ST.qs.length-1?`<button class="btn" onclick="go(${i+1})">Další stránka</button>`:`<button class="btn" onclick="if(confirm('Opravdu dokončit test?'))finish()">Dokončit pokus</button>`}</span></div></div>${navPanel()}</div>`;
+ }else{
+  const sc=score(),t=total(),dur=Math.round((ST.end-ST.start)/1000);
+  app.innerHTML=`<div class="layout"><div><table class="sum">
+  <tr><th>Stav</th><td>Dokončeno${MODES[ST.mode]?' – '+MODES[ST.mode].n:''}</td></tr><tr><th>Zahájení</th><td>${fmtD(ST.start)}</td></tr><tr><th>Dokončeno</th><td>${fmtD(ST.end)}</td></tr>
+  <tr><th>Trvání</th><td>${dur>=60?Math.floor(dur/60)+' min. '+dur%60+' sekund':dur+' sekund'}</td></tr>
+  <tr><th>Body</th><td><b>${pts(sc)}</b> z možných ${pts(t)} (<b>${Math.round(sc/t*100)}</b> %)</td></tr></table>
+  ${ST.qs.map((_,i)=>qBlock(i,true)).join('')}<div class="foot"><button class="btn" onclick="start(ST.mode)">Nový pokus</button></div></div>${navPanel()}</div>`;
+ }
+}
+render();
+</script>
+</body>
+</html>
