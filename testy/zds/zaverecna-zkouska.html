@@ -162,7 +162,8 @@ function gatePath(kind,x,y){ // tvar hradla, vstupní strana na x, střed y, vý
 function gate(kind,x,y,bub){const g=gatePath(kind,x,y);let s=`<path d="${g.d}" fill="#fff" stroke="#000" stroke-width="1.2"/>`;
  let o=g.out;if(bub){s+=`<circle cx="${o+3.5}" cy="${y}" r="3.5" fill="#fff" stroke="#000" stroke-width="1.2"/>`;o+=7}return{s,o,inx:g.inx}}
 function circSVG(c){
- const k1=isSop(c)?'AND':'OR',k2=isSop(c)?'OR':'AND',b=c.type==='NAND'||c.type==='NOR';
+ // NAND–NAND: NAND → NAND (= AND–OR), NOR–NOR: NOR → NOR (= OR–AND), AND–OR, OR–AND
+ const k1=isSop(c)?'AND':'OR',b=c.type==='NAND'||c.type==='NOR',k2=b?k1:isSop(c)?'OR':'AND';
  const gx=75,ys=[34,92],ox=160,oy=63;let s='';
  const lab=(t,x,y)=>`<text x="${x}" y="${y}" font-size="15" font-style="italic">${t.v}${t.n?'’':''}</text>`;
  ys.forEach((y,i)=>{const G=gate(k1,gx,y,b);
