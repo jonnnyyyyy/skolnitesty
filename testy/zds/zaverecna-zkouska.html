@@ -81,6 +81,16 @@ table.km td.c{border:1px solid #333;width:64px;height:50px}table.km td.c input{w
 .code{font-family:Consolas,"Courier New",monospace;font-size:15px;line-height:2.1}
 svg text{font-family:"Cambria Math",Cambria,"Times New Roman",serif}
 .svgopt{display:block;margin:2px 0 14px}
+.toc{columns:2 300px;column-gap:40px;margin:10px 0 24px;padding-left:22px}.toc li{margin:3px 0;break-inside:avoid}
+.cpos{margin:34px 0 4px;padding-top:12px;border-top:3px solid var(--teal);font-size:24px;font-weight:500}
+.ctype{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;margin:18px 0 4px}.ctype h3{margin:0;font-size:20px}.ctype .meta{color:var(--grey);font-size:14px}
+.var{border:1px solid #ddd;border-radius:8px;padding:4px 18px 14px;margin:10px 0}
+.var .vl{display:inline-block;margin-top:10px;font-size:13px;font-weight:700;color:var(--grey);text-transform:uppercase;letter-spacing:.04em}
+.navic{background:#fff6e5;border:1px dashed #e08a00;border-radius:8px;padding:10px 16px;margin:14px 0 4px}
+.navic .tag{display:inline-block;background:#e08a00;color:#fff;font-size:12px;font-weight:700;border-radius:4px;padding:1px 8px}
+.navic h4{margin:8px 0 4px;font-size:17px}.navic ul{margin:4px 0;padding-left:22px}.navic li{margin:3px 0}
+.legend{display:flex;flex-wrap:wrap;gap:10px 24px;font-size:15px;margin:4px 0 8px}.legend span{display:inline-flex;align-items:center;gap:8px}
+.legend i{display:inline-block;width:18px;height:14px;border-radius:3px}
 </style>
 </head>
 <body>
@@ -626,38 +636,136 @@ function check(i){S.checked[i]=true;render()}
 /* ---------- teorie ---------- */
 function theory(){
  const ex=(t,x)=>`<div class="ex"><b>${t}</b>${x}</div>`;
+ const nv=(t,x)=>`<div class="navic"><span class="tag">NAVÍC z přednášek · na zkouškách 2023 nebylo</span><h4>${t}</h4>${x}</div>`;
  const cz={type:'NOR',g:[[{v:'b',n:1},{v:'c',n:1}],[{v:'a',n:1},{v:'c',n:0}]]};
  const exB={s:0,fb:'1010011110100',e:-4,ee:-4,p:-2,k:-1,disp:'0.0011010011110100',T:0b1010011110,E:11,rest:'100',how:'tiedown'};
  const exB2={s:1,fb:'11101011001011000',e:3,ee:3,p:6,k:-2,disp:'111101.011001011000',T:0b1110101101,E:18,rest:'1011000',how:'up'};
- return `<div class="th"><h3>Jak zkouška vypadala</h3><p>Zkoušky 17., 18. a 20. 1. 2023 měly vždy <b>25 úloh za 56 bodů, 50 minut, 1 pokus</b>. Úlohy se mezi termíny lišily hlavně čísly, typy se opakovaly. Některé úlohy mají <b>záporné body</b> (axiomy, úprava výrazu, pravda/nepravda) – když si nejsi jistý, je lepší je nechat prázdné.</p></div>
+ return `<div class="legend"><span><i style="background:#eef8f7;border-left:4px solid #00a79d"></i>ze zkoušek 2023 (je v testu)</span><span><i style="background:#fff6e5;border:1px dashed #e08a00"></i>navíc z přednášek a tutoriálů – stručně, v testu není</span></div>
+ <div class="th"><h3>Jak zkouška vypadala</h3><p>Zkoušky 17., 18. a 20. 1. 2023 měly vždy <b>25 úloh za 56 bodů, 50 minut, 1 pokus</b>. Úlohy se mezi termíny lišily hlavně čísly, typy se opakovaly. Některé úlohy mají <b>záporné body</b> (axiomy, úprava výrazu, pravda/nepravda) – když si nejsi jistý, je lepší je nechat prázdné.</p></div>
  <div class="th"><h3>1. Realizace Boolean funkce hradly (6 bodů!)</h3>
  <p><i>f</i>(a,b,c) = ∏M(…) · ∏D(…): čísla v M jsou řádky, kde <b>f = 0</b>; v ∑m(…) řádky, kde <b>f = 1</b>; D/d jsou <b>don't care</b> (X). Řádek = číslo abc ve dvojkové soustavě, <b>a je nejvyšší bit</b>.</p>
  <p>Realizace: <b>NAND–NAND = AND–OR = součet součinů</b> (první vrstva jsou součiny), <b>NOR–NOR = OR–AND = součin součtů</b>. Postup: z obrázku přečti výraz, dosaď do všech řádků mimo X a porovnej s tabulkou. Stačí najít jeden nesedící řádek a možnost vyřadit.</p>
  ${ex('Příklad (zkouška 17. 1. i 18. 1. 2023): f = ∏M(3,4) · ∏D(6,7) – správně byla realizace NOR–NOR',solObvody(cz,ttC(cz),[6,7],[cz]))}</div>
  <div class="th"><h3>2. Axiomy, De Morgan, úpravy</h3><p>5 axiomů: <b>0+0=0, 1+1=1, 0+1=1+0=1, x=1 if x≠0, if x=1 then x′=0</b>. a·1=a, a+1=1, a+a=a, a·a=a jsou teorémy.</p>
  <p>De Morgan: ${ov('a · b')} = ${ov('a')} + ${ov('b')}, ${ov('a + b')} = ${ov('a')} · ${ov('b')}; obecně X·Y·Z = ${ov(`${ov('X')} + ${ov('Y')} + ${ov('Z')}`)}.</p>
- <p>Výsledek výrazu: udělej si 4řádkovou tabulku pro a, b a porovnej s 0, 1, a+b (0111), ${ov('a')}+b (1101).</p></div>
+ <p>Výsledek výrazu: udělej si 4řádkovou tabulku pro a, b a porovnej s 0, 1, a+b (0111), ${ov('a')}+b (1101).</p>${nv('Teorémy, dualita, počet funkcí (přednáška 1)',`<ul>
+<li><b>Dualita:</b> zaměň + ↔ · a 0 ↔ 1 a dostaneš opět platné pravidlo (a + 1 = 1 ⇔ a · 0 = 0).</li>
+<li><b>Absorpce:</b> a + ab = a, a(a + b) = a. <b>Absorpce negace:</b> a + a′b = a + b, a(a′ + b) = ab.</li>
+<li><b>Rozšířená absorpce:</b> ab + ab′ = a, (a + b)(a + b′) = a. <b>Konsensus:</b> ab + a′c + bc = ab + a′c.</li>
+<li><b>Počet Boolean funkcí</b> n proměnných je 2<sup>(2<sup>n</sup>)</sup>: pro 2 proměnné 16 funkcí (AND, OR, XOR, implikace…).</li>
+<li><b>Literál</b> = proměnná přímo nebo negovaně; <b>součinový/součtový term</b> = součin/součet literálů; <b>normální term</b> obsahuje každou proměnnou právě jednou.</li></ul>`)}</div>
  <div class="th"><h3>3. Minterm, maxterm, Karnaugh mapa</h3>${solTerm(['c','b','a'],5,true)}<p>Minterm m<sub>k</sub> pro 4 proměnné: k převeď na 4 bity <b>d c b a</b> (d nejvyšší), 1 → proměnná, 0 → negace, spoj AND. Např. m<sub>4</sub> = 0100 → <b>d′ AND c AND b′ AND a′</b>; m<sub>6</sub> = 0110 → d′ AND c AND b AND a′.</p>
  <p>Karnaugh mapa pro n proměnných má <b>2<sup>n</sup></b> buněk; každá proměnná dělí mapu na dvě poloviny (0 a 1); každá buňka = jeden minterm i maxterm.</p>
- <p>Úplná funkce: zobrazení z <b>{0,1}<sup>n</sup></b> do <b>{0,1}</b>; neúplná: zobrazení <b>definičního oboru</b> do <b>oboru hodnot</b>.</p></div>
+ <p>Úplná funkce: zobrazení z <b>{0,1}<sup>n</sup></b> do <b>{0,1}</b>; neúplná: zobrazení <b>definičního oboru</b> do <b>oboru hodnot</b>.</p>${nv('Kanonické tvary a minimalizace Karnaughovou mapou (přednášky 1–3)',`<ul>
+<li><b>KDNF</b> (součtový tvar): f = ∑m(řádky s 1) [+ ∑d(řádky s X)] = součet mintermů. <b>KKNF</b> (součinový tvar): f = ∏M(řádky s 0) [· ∏D(X)] = součin maxtermů. Např. XOR = m<sub>1</sub> + m<sub>2</sub> = a′b + ab′ = M<sub>0</sub>·M<sub>3</sub> = (a + b)(a′ + b′).</li>
+<li><b>Smyčky:</b> jen sousední buňky (i přes okraj mapy), velikost 1, 2, 4, 8, 16; co <b>největší</b> smyčky v co <b>nejmenším</b> počtu; buňka může být ve více smyčkách; X se použít může, ale nemusí.</li>
+<li><b>Součtový tvar</b> = smyčky nad 1; ve smyčce zůstanou jen proměnné, které se nemění (1 → přímo, 0 → negace), spojí se AND, smyčky OR.</li>
+<li><b>Součinový tvar</b> = smyčky nad 0; proměnná s hodnotou 0 → přímo, 1 → negace, spojí se OR, smyčky AND.</li>
+<li><b>Dvouúrovňová logika:</b> AND–OR (součtový tvar) nebo OR–AND (součinový) – nejmenší zpoždění.</li>
+<li><b>Kompletní sady hradel:</b> {NOT, AND, OR}, {NOT, NAND}, {NOT, NOR}. Na samé NAND: součtový tvar dvakrát zneguj a použij De Morgan: ab + cd = <span class="ov"><span class="ov">ab</span> · <span class="ov">cd</span></span> (NAND–NAND). Na samé NOR: ze součinového tvaru (a + b)(c + d) = <span class="ov"><span class="ov">a + b</span> + <span class="ov">c + d</span></span> (NOR–NOR).</li></ul>`)}</div>
  <div class="th"><h3>4. Číselné soustavy</h3><p>(43.2)<sub>7</sub> = 4·7 + 3 + 2/7 = 31.2857 → <b>31.29</b>. Do soustavy 5: celou část děl 5, zlomkovou násob 5 (8.8 → 13.4<sub>5</sub>; 5.3 → 10.12<sub>5</sub>).</p>
- <p>Osmičková → dvojková: každá číslice = 3 bity; dvojková → hexa: po 4 bitech od tečky. (56.61)<sub>8</sub> = 101110.110001<sub>2</sub> = 2E.C4<sub>16</sub>.</p><p>Polynom Σ a<sub>i</sub>b<sup>i</sup>: b = základ, a<sub>i</sub> = koeficient, b<sup>i</sup> = váha, i = index.</p></div>
+ <p>Osmičková → dvojková: každá číslice = 3 bity; dvojková → hexa: po 4 bitech od tečky. (56.61)<sub>8</sub> = 101110.110001<sub>2</sub> = 2E.C4<sub>16</sub>.</p><p>Polynom Σ a<sub>i</sub>b<sup>i</sup>: b = základ, a<sub>i</sub> = koeficient, b<sup>i</sup> = váha, i = index.</p>${nv('Soustavy, bity, endianita, bitové operace (přednáška 4)',`<ul>
+<li><b>Chyba převodu:</b> desetinnou část nejde vždy převést přesně. 15,4679 → (30.2132)<sub>5</sub> = 15,4672, chyba 0,0007.</li>
+<li><b>Hexa → dvojková:</b> každá hexa číslice = 4 bity (F1A.6<sub>16</sub> = 1111 0001 1010.0110<sub>2</sub>); do osmičkové pak po 3 bitech od tečky.</li>
+<li><b>Bit, byte</b> (8 b), <b>nibble</b> (4 b = 1 hexa číslice), <b>word</b> (16/32/64 b podle procesoru). LSB = nejnižší váha, MSB = nejvyšší; pozice bitu nemusí odpovídat jeho váze.</li>
+<li><b>Endianita:</b> little endian ukládá nejnižší byte na nejnižší adresu (0x12345678 → 78 56 34 12), big endian nejvyšší byte první (12 34 56 78).</li>
+<li><b>XOR s maskou neguje bity:</b> <code>reg ^ 0x30</code> obrátí bity 4 a 5. Logické operace <code>! && ||</code> berou celé číslo jako pravda/nepravda, bitové <code>~ & | ^ &lt;&lt; &gt;&gt;</code> pracují s každým bitem.</li>
+<li>Posun doprava u znaménkového čísla kopíruje znaménkový bit (aritmetický posuv), u neznaménkového se nasouvají nuly.</li></ul>`)}</div>
  <div class="th"><h3>5. Záporná čísla, BCD, NZVC</h3><p>Pro −19 v 8 bitech: absolutní hodnota 13<sub>H</sub>, dvojkový doplněk 256 − 19 = ED<sub>H</sub>, přímý kód 80 + 13 = 93<sub>H</sub>, posunutí b = 58: −19 + 58 = 39 = 27<sub>H</sub>.</p>
  <p>Dvojkový doplněk −A = ~A + 1 = 2<sup>n</sup> − A. BCD desítkový doplněk pro rozsah ±9 999: 10<sup>5</sup> − y (0x883 → 99117).</p>
- <p>NZVC: N = MSB výsledku, Z = výsledek 0, C = přenos (přetečení bez znaménka), V = přetečení ve dvojkovém doplňku. Př. −2 + 7: 1110 + 0111 = 1 0101 → 0101, N=0, Z=0, V=0, C=1.</p></div>
+ <p>NZVC: N = MSB výsledku, Z = výsledek 0, C = přenos (přetečení bez znaménka), V = přetečení ve dvojkovém doplňku. Př. −2 + 7: 1110 + 0111 = 1 0101 → 0101, N=0, Z=0, V=0, C=1.</p>${nv('Celá čísla, BCD a jejich aritmetika (přednášky 5 a 6)',`<ul>
+<li><b>Rozsahy pro n bitů:</b> bez znaménka 0 … 2<sup>n</sup> − 1; přímý kód i jednotkový doplněk −(2<sup>n−1</sup> − 1) … +(2<sup>n−1</sup> − 1) (mají <b>dvě nuly</b>); dvojkový doplněk −2<sup>n−1</sup> … 2<sup>n−1</sup> − 1 (jedna nula, nesymetrický); posunutí −b … 2<sup>n</sup> − 1 − b.</li>
+<li><b>Jednotkový doplněk:</b> −A = ~A = 2<sup>n</sup> − 1 − A (−7 na 4 bity = 1000).</li>
+<li><b>Dekódování:</b> dvojkový doplněk s MSB = 1 → |A| = 2<sup>n</sup> − hodnota (1001 → 16 − 9 = 7, tedy −7); přímý kód: MSB je znaménko, zbytek hodnota; posunutí: A = uložené − b (240 − 127 = 113).</li>
+<li><b>BCD:</b> každá desítková číslice 4 bity (0000–1001). Znaménko v nejnižším nibblu: <b>C = +</b>, <b>D = −</b>, F = bez znaménka. <b>Packed</b> = 2 číslice v bajtu (−354 → 0x354D), <b>unpacked</b> = 1 číslice v bajtu, horní nibble 0. Rozsah s n nibbly (vč. znaménka) ±(10<sup>n−1</sup> − 1).</li>
+<li><b>Příznak V</b> (přetečení se znaménkem): kladné + kladné = záporné nebo záporné + záporné = kladné; prakticky V = přenos do MSB ⊕ přenos z MSB. Bez znaménka je chyba signalizovaná C.</li>
+<li><b>Odčítání:</b> A − B = A + (~B + 1). <b>Znaménkové rozšíření:</b> při uložení do delšího slova se doplní kopie MSB (−88 = 0xA8 → 0xFFA8).</li>
+<li><b>Aritmetický posuv doprava</b> zachová znaménko (1100 = −4 → 1110 = −2); posuv doleva může změnit znaménko → kontrola V/C.</li>
+<li><b>BCD součet:</b> když je součet nibblu větší než 9 nebo z něj jde přenos, přičti 6 (0110). 8 + 5 = 1101 → + 0110 = 1 0011 = BCD 13.</li>
+<li><b>Aritmetika v posunutí:</b> součet = B<sub>A</sub> + B<sub>B</sub> − b, rozdíl = B<sub>A</sub> − B<sub>B</sub> + b.</li></ul>`)}</div>
  <div class="th"><h3>6. Pevná řádová čárka Qm.f</h3><p>m bitů celé části, f bitů zlomku, 1 bit znaménka (celkem m+f+1). Měřítko 1/2<sup>f</sup>. Uložená hodnota = round(X · 2<sup>f</sup>), hexa na 4 číslice (16 bitů).</p>
- ${ex('Příklad (zkouška 18. 1. 2023): Q8.3, čísla −33,46 a −10,26',solQ(8,3,-33.46,-10.26,rnd(-33.46*8),rnd(-10.26*8)))}</div>
+ ${ex('Příklad (zkouška 18. 1. 2023): Q8.3, čísla −33,46 a −10,26',solQ(8,3,-33.46,-10.26,rnd(-33.46*8),rnd(-10.26*8)))}${nv('Pevná řádová čárka navíc (přednáška 7)',`<ul>
+<li><b>UQm.f</b> = bez znaménka, m + f bitů, rozsah 0 … 2<sup>m</sup> − 2<sup>−f</sup> (UQ5.3: 0 … 31,875). <b>Qm.f</b>: −2<sup>m</sup> … 2<sup>m</sup> − 2<sup>−f</sup> (Q4.3: −16 … 15,875). Přesnost ε = 2<sup>−f</sup>.</li>
+<li>FX = celé číslo × měřítko: rychlejší a při stejném počtu bitů přesnější než FP, ale menší rozsah (DSP, vestavěné systémy).</li>
+<li><b>Hexa → reálné:</b> Re = IN / 2<sup>f</sup>; při MSB = 1 nejdřív dekóduj dvojkový doplněk. 0xFC02 v Q8.7: 65536 − 64514 = 1022 → −1022 / 128 = −7,984375.</li>
+<li>Kratší FX v delším slově: volné horní bity se vyplní znaménkem (u UQ nulami).</li>
+<li><b>Sjednocení formátů</b> posunem: Q3.3 → Q3.4 = posun doleva o 1 (IN × 2), Q3.3 → Q3.2 = posun doprava o 1. Sčítají se jen čísla se stejným f.</li>
+<li><b>Formát výsledku:</b> součet/rozdíl Qm<sub>1</sub>.f + Qm<sub>2</sub>.f → Q(max(m<sub>1</sub>, m<sub>2</sub>) + 1).f; při násobení se f sčítají (f<sub>1</sub> + f<sub>2</sub>).</li></ul>`)}</div>
  <div class="th"><h3>7. IEEE 754 – binary16</h3><p>Pole S (1) | E (5) | T (10), bias 15. Hodnota (−1)<sup>s</sup> · m · 2<sup>e</sup>, m ve tvaru d<sub>0</sub>.d<sub>1</sub>…, e skutečný exponent, E = e + 15. Skrytý bit = MSB d<sub>0</sub> (0 nebo 1), neukládá se.</p>
- ${ex('Příklad (zkouška 17. 1. 2023): +0.0011 0100 1111 0100 · 2⁻¹',solB16enc(exB))}${ex('Příklad (zkouška 20. 1. 2023): −11 1101.0110 0101 1000 · 2⁻²',solB16enc(exB2))}</div>
+ ${ex('Příklad (zkouška 17. 1. 2023): +0.0011 0100 1111 0100 · 2⁻¹',solB16enc(exB))}${ex('Příklad (zkouška 20. 1. 2023): −11 1101.0110 0101 1000 · 2⁻²',solB16enc(exB2))}${nv('IEEE 754 navíc: speciální hodnoty, dekódování, zaokrouhlování, aritmetika (přednášky 9 a 10)',`<ul>
+<li><b>Formáty:</b> binary16 (E 5 b, T 10 b, bias 15), binary32 (8/23, bias 127), binary64 (11/52, bias 1023); bias = 2<sup>w−1</sup> − 1, přesnost p = t + 1 (se skrytým bitem).</li>
+<li><b>Speciální hodnoty:</b> E = 0, T = 0 → ±0; E = 0, T ≠ 0 → <b>subnormální</b> číslo (skrytý bit 0, e = 1 − bias, u binary16 −14); E = samé 1, T = 0 → ±∞; E = samé 1, T ≠ 0 → NaN.</li>
+<li><b>Dekódování:</b> 0x4D80 = 0 10011 0110000000 → e = 19 − 15 = 4, m = 1.011 → 1,375 · 16 = <b>22</b>. Subnormální 0x0300 → T = 1100000000 → 0.11 · 2<sup>−14</sup> = 0,75 · 2<sup>−14</sup>.</li>
+<li><b>Dekadické formáty:</b> v = (−1)<sup>s</sup> · c · 10<sup>q</sup> (c celé číslo), e = q + p − 1; 123,4 = 1,234 · 10<sup>2</sup> = 1234 · 10<sup>−1</sup>. Declet = 3 desítkové číslice v 10 bitech.</li>
+<li><b>5 režimů zaokrouhlení</b> (1,55 na 1 místo): k nejbližší, remíza k sudé → 1,6; k nejbližší, remíza od nuly → 1,6; k nule → 1,5; k +∞ → 1,6; k −∞ → 1,5 (pro −1,55: −1,6 / −1,6 / −1,5 / −1,5 / −1,6).</li>
+<li><b>ULP</b> = vzdálenost sousedních čísel = váha posledního bitu significandu. Pomocné bity: <b>G</b> (guard) za significandem, <b>R</b> (round) a <b>S</b> (sticky = OR všech dalších bitů). R = 0 → useknout, R = 1 a S = 1 → nahoru, R = 1 a S = 0 → remíza.</li>
+<li><b>Výjimky:</b> neplatná operace (0 · ∞, 0/0, ∞ − ∞, odmocnina záporného → NaN), dělení nulou (→ ±∞), přetečení, podtečení, nepřesnost.</li>
+<li><b>Sčítání/odčítání:</b> 1) převeď na m · 2<sup>e</sup>, 2) menší exponent zvětši na větší (significand posuň doprava), 3) sečti significandy (odčítání přes dvojkový doplněk), 4) normalizuj, 5) zaokrouhli, 6) zapiš do formátu. A = 0x4900 = 1.01 · 2<sup>3</sup> = 10, B = 0x45C0 = 1.0111 · 2<sup>2</sup> = 5,75 → A + B = 15,75 = <b>0x4BE0</b>, A − B = 4,25 = <b>0x4440</b>, B − A = <b>0xC440</b>.</li>
+<li><b>Periodické číslo:</b> 0,2 = 0.0011 0011…<sub>2</sub> = 1.1001 1001… · 2<sup>−3</sup> → binary32 <b>0x3E4CCCCD</b> (poslední bit zaokrouhlený nahoru).</li></ul>`)}</div>
  <div class="th"><h3>8. Unicode a kódy</h3><p>Unicode: 0 až 10 FFFF = 1 114 112 pozic. UTF-32 = pozice na 8 hexa číslic (U+1C065 → 0001C065). UTF-8 umí každou pozici. Náhradní pár v UTF-16 jen pro 1 0000 – 10 FFFF. ASCII je 7bitový, 0x80 pozic. ISO/IEC 8859-2 je kódová stránka.</p>
- ${ex('Příklad (zkouška 20. 1. 2023): UTF-8 0xDD 0xA2',sol8dec([0xDD,0xA2]))}${ex('Příklad (zkouška 20. 1. 2023): U+139AB do UTF-16',sol16enc(0x139AB))}</div>
+ ${ex('Příklad (zkouška 20. 1. 2023): UTF-8 0xDD 0xA2',sol8dec([0xDD,0xA2]))}${ex('Příklad (zkouška 20. 1. 2023): U+139AB do UTF-16',sol16enc(0x139AB))}${nv('Unicode navíc (přednáška 8)',`<ul>
+<li><b>17 rovin</b> po 65 536 pozicích: 0 = BMP (živé jazyky, prvních 128 = ASCII, 256 = ISO 8859-1), 1 = SMP (historická písma, matematika, hudba, hry), 2 = SIP (další CJK ideogramy), 14 = SSP, 15–16 = soukromé použití.</li>
+<li><b>UTF-16 → pozice:</b> W1 − 0xD800 = horních 10 bitů, W2 − 0xDC00 = dolních 10 bitů, spoj je a přičti 0x10000. 0xDA56 0xDE28 → 0x256 a 0x228 → 0x95A28 + 0x10000 = <b>U+A5A28</b>.</li>
+<li><b>BE / LE:</b> U+2228 → UTF-16BE <code>22 28</code>, UTF-16LE <code>28 22</code>. Pořadí určí BOM na začátku souboru: FE FF = big endian, FF FE = little endian.</li>
+<li><b>Pozice → UTF-8:</b> do 0x7F 1 bajt (0xxxxxxx), do 0x7FF 2 bajty (110xxxxx 10xxxxxx), do 0xFFFF 3 bajty (1110xxxx …), do 0x10FFFF 4 bajty (11110xxx …); bity pozice rozděl po 6 zprava. U+1F3A7 → <code>F0 9F 8E A7</code>.</li>
+<li>UTF-32: přímý přístup ke znaku, ale 4 bajty na každý znak. Pojmy: <b>znak</b> (abstraktní symbol), <b>glyf</b> (jeho tvar, jeden znak může mít více glyfů). Kódové stránky (CP437, CP852, CP1250, ISO 8859-x) mění jen horní půlku 0x80–0xFF.</li></ul>`)}</div>
  <div class="th"><h3>9. FSM a C</h3><p>Věta pro hranu X → Y s popisem in/out: „FSM se nachází v <b>současném</b> stavu X a při <b>současném</b> vstupu in generuje <b>současný</b> výstup out a přechází do <b>následujícího</b> stavu Y.“</p>
- <p>Bit k. řádu = váha 2<sup>k</sup> od LSB. Test: <code>reg &amp; 0x20</code> (5. řád), nulování: <code>reg &amp; 0xBF</code> (6. řád), nastavení: <code>reg | maska</code>. Násobení 8 = <code>&lt;&lt; 3</code>; 0x02 &lt;&lt; 3 = 0x10, %X vypíše <b>10</b>.</p></div>`;
+ <p>Bit k. řádu = váha 2<sup>k</sup> od LSB. Test: <code>reg &amp; 0x20</code> (5. řád), nulování: <code>reg &amp; 0xBF</code> (6. řád), nastavení: <code>reg | maska</code>. Násobení 8 = <code>&lt;&lt; 3</code>; 0x02 &lt;&lt; 3 = 0x10, %X vypíše <b>10</b>.</p>${nv('Sekvenční obvody, automaty a C (tutoriál 5, FSM, skripta k C)',`<ul>
+<li><b>Kombinační obvod:</b> výstup závisí jen na aktuálních vstupech. <b>Sekvenční:</b> i na předchozím stavu (paměť – klopné obvody, registry).</li>
+<li><b>RS:</b> S = 1 nastaví (Y = 1), R = 1 nuluje, S = R = 0 pamatuje, S = R = 1 je zakázaný stav. RS z NAND má vstupy aktivní v 0. <b>RST:</b> překlápí jen při T = 1 (hladinově řízený). <b>D:</b> Y = D při hodinovém signálu. <b>JK:</b> jako RS, ale J = K = 1 výstup překlopí.</li>
+<li><b>Mealy</b> = šestice (S, S<sub>0</sub>, Σ, Λ, T, G): přechodová funkce T: S × Σ → S, výstupní G: S × Σ → Λ – výstup patří k <b>hraně</b>. <b>Moore:</b> G: S → Λ – výstup patří ke <b>stavu</b>.</li>
+<li><b>Návrh automatu</b> (nádrž se dvěma čerpadly): stavy (hladina nad h1 / mezi h0 a h1 / pod h0) → vstupy a výstupy → tabulka přechodů → tabulka výstupů → stavový diagram.</li>
+<li><b>C:</b> typy <code>int</code>, <code>float</code>, <code>double</code>, <code>char</code>, <code>uint8_t</code>…<code>uint64_t</code>, <code>int32_t</code>; priorita operátorů: <code>! ~</code> → <code>* / %</code> → <code>+ −</code> → <code>&lt;&lt; &gt;&gt;</code> → <code>&lt; &gt;</code> → <code>== !=</code> → <code>&amp;</code> → <code>^</code> → <code>|</code> → <code>&amp;&amp;</code> → <code>||</code>.</li></ul>`)}</div>`;
 }
+
+/* ---------- všechny otázky (katalog) ---------- */
+const CAT={};
+const fullAns=q=>q.type==='mc'?q.correct:q.type==='multi'?q.options.map((_,k)=>q.correctSet.includes(k)):q.fields.map(f=>String(f.correct));
+const catKey=(k,q)=>{let h=(q.html||'')+(q.tpl||'').replace(/\{\{\d+\}\}/g,'');
+ if(k==='fsm')h=h.replace(/#d00/g,'#000').replace(/url\(#arr\)/g,'url(#ar)');return h};
+/* Pevná zadání (pravda/nepravda, definice) → všechny varianty; početní úlohy → jeden příklad
+   pro každý typ zadání; úlohy s neomezeně mnoha zadáními → 3 příklady. */
+function catBuild(k){
+ const raw=new Map(),norm=new Map();let mc=false;
+ for(let i=0;i<600;i++){const q=GEN[k]();mc=q.type!=='num';const h=catKey(k,q),n=h.replace(/\d/g,'#');
+  if(!raw.has(h))raw.set(h,q);if(!norm.has(n))norm.set(n,q)}
+ if(mc&&raw.size<=8)return{mode:'all',qs:[...raw.values()]};
+ if(norm.size<=12)return{mode:'type',qs:[...norm.values()]};
+ const coarse=q=>((q.html||'').replace(/<[^>]+>/g,' ').replace(/\d+/g,'').match(/[A-Za-zÀ-ž]{5,}|[∏∑]/g)||[]).join(' ');
+ const grp=new Map();for(const q of norm.values()){const c=coarse(q);if(!grp.has(c))grp.set(c,q)}
+ const ex=[...grp.values()].slice(0,3);for(const q of norm.values()){if(ex.length>=3)break;if(!ex.includes(q))ex.push(q)}
+ return{mode:'ex',qs:ex}}
+function catalog(){
+ const keys=[...new Set(SLOTS.flat())];keys.forEach(k=>{if(!CAT[k])CAT[k]=catBuild(k)});
+ const qs=[],ans=[];keys.forEach(k=>CAT[k].qs.forEach(q=>{qs.push(q);ans.push(fullAns(q))}));
+ const oq=S.qs,oa=S.ans;S.qs=qs;S.ans=ans;let idx=0,h='';
+ try{
+  const nVar=keys.reduce((s,k)=>s+CAT[k].qs.length,0);
+  h+=`<div class="info">Všechny typy úloh, které může test vylosovat, ve stejném pořadí jako na zkoušce 17. 1. 2023 (25 pozic, na některých pozicích se losuje z více typů). Celkem <b>${keys.length} typů úloh</b>, na této stránce <b>${nVar} zadání</b>.<br>
+  U úloh s pevným zněním (pravda/nepravda, definice, výběr z možností) jsou vypsané <b>všechny varianty</b>. U početních úloh je <b>jeden příklad pro každé znění zadání</b> – čísla se při každém pokusu generují znovu, tlačítkem <i>Jiný příklad</i> si vylosujete nová.
+  Správné odpovědi jsou vyplněné a označené ✓, postup řešení se rozbalí kliknutím.</div>
+  <h3 style="margin-bottom:4px">Obsah</h3><ol class="toc">${SLOTS.map((s,p)=>`<li><a onclick="document.getElementById('pos${p}').scrollIntoView({behavior:'smooth'})">${[...new Set(s)].map(k=>NAMES[k]).join(' / ')}</a></li>`).join('')}</ol>`;
+  const seen=new Set();
+  SLOTS.forEach((s,p)=>{
+   h+=`<div class="cpos" id="pos${p}">Pozice ${p+1}</div>`;
+   [...new Set(s)].forEach(k=>{const c=CAT[k],q0=c.qs[0];
+    const ptsTxt=[...new Set(c.qs.map(q=>pts(q.pts)))].join(' / ');
+    const note=c.mode==='all'?`všechny varianty (${c.qs.length})`:c.mode==='type'?`${c.qs.length>1?c.qs.length+' znění zadání':'1 znění zadání'}, čísla se mění`:'3 příklady, zadání se generují';
+    h+=`<div class="ctype"><h3>${NAMES[k]}</h3><span class="meta">${ptsTxt} b.${c.qs.some(q=>q.neg)||k==='axiomy'?' · záporné body':''} · ${note}</span>
+     ${c.mode!=='all'?`<button class="btn o" onclick="CAT['${k}']=null;render()">Jiný příklad</button>`:''}<button class="btn o" onclick="newTest('${k}')">Procvičit</button></div>`;
+    if(seen.has(k)){h+='<p class="hint">Stejné zadání jako výše.</p>';return}seen.add(k);
+    c.qs.forEach((q,j)=>{h+=`<div class="var"><span class="vl">${c.mode==='all'?'Varianta':'Příklad'} ${j+1}${c.qs.length>1?' / '+c.qs.length:''}</span>${qBody(idx,true)}</div>`;idx++});
+   });
+  });
+ }finally{S.qs=oq;S.ans=oa}
+ return h}
+
+const TABS=[['home','Test'],['catalog','Všechny otázky'],['theory','Jak to počítat (teorie)']];
+const tabs=v=>`<div class="tabs">${TABS.map(([k,t])=>k===v?`<a class="on">${t}</a>`:`<a onclick="S.view='${k}';render();window.scrollTo(0,0)">${t}</a>`).join('')}</div>`;
 
 function render(){
  if(S.view==='home'){
-  app.innerHTML=`<div class="tabs"><a class="on">Test</a><a onclick="S.view='theory';render()">Jak to počítat (teorie)</a></div>
+  app.innerHTML=`${tabs('home')}
   <div class="info"><b>Zkouška nanečisto podle zkoušek z 17., 18. a 20. 1. 2023<br>Boolean algebra a realizace hradly, číselné soustavy, záporná čísla, Qm.f, IEEE 754 binary16<br>Unicode / UTF, FSM, bitové operace v C</b></div>
   <button class="btn" onclick="newTest()">Pokus testu</button>
   <p style="margin-top:36px">Časový limit: 50 min.</p><p>Test má 25 úloh za zhruba 56 bodů (přesný součet závisí na vylosovaných variantách). Úlohy jsou ve stejném pořadí jako na zkoušce 17. 1. 2023, na každé pozici se losuje některá z variant, které se na zkouškách objevily, a hodnoty se pokaždé generují znovu.
@@ -666,7 +774,9 @@ function render(){
   <h3 style="margin-top:34px">Procvičování jednoho typu úloh</h3><p style="color:#6a737b;margin-top:0">5 úloh stejného typu, bez časového limitu.</p>
   ${PRACT.map(([t,ks])=>`<h4 style="margin:18px 0 6px">${t}</h4>${ks.map(k=>`<button class="btn o" onclick="newTest('${k}')">${NAMES[k]}</button>`).join('')}`).join('')}`;
  }else if(S.view==='theory'){
-  app.innerHTML=`<div class="tabs"><a onclick="S.view='home';render()">Test</a><a class="on">Jak to počítat (teorie)</a></div>`+theory();
+  app.innerHTML=tabs('theory')+theory();
+ }else if(S.view==='catalog'){
+  app.innerHTML=tabs('catalog')+catalog();
  }else if(S.view==='test'){
   const i=S.cur;
   app.innerHTML=`<div class="layout"><div>${S.practice?`<p style="color:#6a737b">Procvičování: <b>${NAMES[S.practice]}</b></p>`:`<div style="text-align:right"><span class="timer">Zbývající čas <span id="tm">${fmt(S.left)}</span></span></div>`}${qBlock(i,false)}
