@@ -81,6 +81,8 @@ table.km td.c{border:1px solid #333;width:64px;height:50px}table.km td.c input{w
 .code{font-family:Consolas,"Courier New",monospace;font-size:15px;line-height:2.1}
 svg text{font-family:"Cambria Math",Cambria,"Times New Roman",serif}
 .svgopt{display:block;margin:2px 0 14px}
+.opt.svgo{border:1px solid transparent;border-radius:8px;padding:4px 8px 0;margin:4px 0}.opt.svgo.good{border-color:var(--ok);background:#f1f9f1}
+.opt.svgo .ol{font-weight:600}
 .toc{columns:2 300px;column-gap:40px;margin:10px 0 24px;padding-left:22px}.toc li{margin:3px 0;break-inside:avoid}
 .cpos{margin:34px 0 4px;padding-top:12px;border-top:3px solid var(--teal);font-size:24px;font-weight:500}
 .ctype{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;margin:18px 0 4px}.ctype h3{margin:0;font-size:20px}.ctype .meta{color:var(--grey);font-size:14px}
@@ -224,21 +226,23 @@ function gateSVG(name){const G=GATES[name],g=gate(G.k,40,30,G.b);
 /* =================== 15. FSM =================== */
 const FSMS=[
  {w:420,h:260,init:{s:'PSZ',t:'Init',dx:-30,dy:-40},st:{PSZ:[80,60],ZGK:[310,60],VOR:[80,205],LEV:[310,205]},
-  e:[['ZGK','PSZ','KAN','ARS',0],['PSZ','VOR','DEL','FLA',40],['VOR','PSZ','COP','ARS',40],['VOR','ZGK','SQK','YST',0],['ZGK','LEV','SQK','FLA',35],['ZGK','LEV','DEL','ARS',0],['LEV','ZGK','ABC','YST',35],['VOR','LEV','ABC','ARS',0]]},
+  e:[['ZGK','PSZ','KAN','ARS',0],['PSZ','VOR','DEL','FLA',40],['VOR','PSZ','COP','ARS',40],['VOR','ZGK','SQK','YST',0],['ZGK','LEV','SQK','FLA',35,.32],['ZGK','LEV','DEL','ARS',0],['LEV','ZGK','ABC','YST',35,.3],['VOR','LEV','ABC','ARS',0]]},
  {w:440,h:270,init:{s:'jahoda',t:'voda',dx:-35,dy:-38},st:{jahoda:[80,100],slunce:[225,60],jablko:[370,120],sad:[220,220]},
-  e:[['jahoda','slunce','teplo','leto',-18],['slunce','jahoda','duha','dest',-18],['jahoda','jahoda','jaro','dest','down'],['slunce','slunce','boure','leto','up'],['slunce','jablko','vitr','dest',0],['jablko','jablko','podzim','horke','up'],['slunce','sad','blesk','leto',18],['sad','slunce','rano','mlha',18],['jahoda','sad','svestka','mlha',0],['jablko','sad','vecer','horke',0]]}];
+  e:[['jahoda','slunce','teplo','leto',-18],['slunce','jahoda','duha','dest',-18],['jahoda','jahoda','jaro','dest','down'],['slunce','slunce','boure','leto','up'],['slunce','jablko','vitr','dest',0],['jablko','jablko','podzim','horke','up'],['slunce','sad','blesk','leto',18,.35],['sad','slunce','rano','mlha',18,.35],['jahoda','sad','svestka','mlha',0],['jablko','sad','vecer','horke',0,.3]]}];
+const HALO='stroke="#fff" stroke-width="5" stroke-linejoin="round" paint-order="stroke"';
 function fsmSVG(F,red){const RX=34,RY=15;let s=`<defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#000"/></marker><marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#d00"/></marker></defs>`;
  const bd=(c,tx,ty)=>{const dx=tx-c[0],dy=ty-c[1],k=1/Math.sqrt((dx/RX)**2+(dy/RY)**2);return[c[0]+dx*k,c[1]+dy*k]};
  F.e.forEach((e,i)=>{const[a,b,inp,out,bend]=e,col=i===red?'#d00':'#000',mk=i===red?'arr':'ar',lab=`${inp}/${out}`;
   const P=F.st[a],Q=F.st[b];
   if(a===b){const up=bend==='up',sy=up?-1:1,y0=P[1]+sy*RY;
    s+=`<path d="M${P[0]-12},${y0} C${P[0]-30},${y0+sy*38} ${P[0]+30},${y0+sy*38} ${P[0]+12},${y0+sy*1}" fill="none" stroke="${col}" stroke-width="1.3" marker-end="url(#${mk})"/>`;
-   s+=`<text x="${P[0]}" y="${y0+sy*(up?36:46)}" font-size="12" text-anchor="middle" fill="${i===red?'#d00':'#000'}">${lab}</text>`;return}
+   s+=`<text x="${P[0]}" y="${y0+sy*(up?36:46)}" font-size="12" text-anchor="middle" ${HALO} fill="${i===red?'#d00':'#000'}">${lab}</text>`;return}
   const mx=(P[0]+Q[0])/2,my=(P[1]+Q[1])/2,dx=Q[0]-P[0],dy=Q[1]-P[1],L=Math.hypot(dx,dy),nx=-dy/L,ny=dx/L;
   const cx=mx+nx*bend*2,cy=my+ny*bend*2,S=bd(P,cx,cy),E=bd(Q,cx,cy);
   s+=`<path d="M${S[0]},${S[1]} Q${cx},${cy} ${E[0]},${E[1]}" fill="none" stroke="${col}" stroke-width="1.3" marker-end="url(#${mk})"/>`;
-  const lx=.25*S[0]+.5*cx+.25*E[0],ly=.25*S[1]+.5*cy+.25*E[1],sg=bend>=0?1:-1,off=bend===0?9:11;
-  s+=`<text x="${lx+nx*off*sg}" y="${ly+ny*off*sg+4}" font-size="12" text-anchor="middle" fill="${i===red?'#d00':'#000'}">${lab}</text>`});
+  // popisek leží přímo na své hraně (bílý lem přeruší čáru), t = poloha podél hrany
+  const t=e[5]??.5,lx=(1-t)**2*S[0]+2*(1-t)*t*cx+t*t*E[0],ly=(1-t)**2*S[1]+2*(1-t)*t*cy+t*t*E[1];
+  s+=`<text x="${lx.toFixed(1)}" y="${(ly+4).toFixed(1)}" font-size="12" text-anchor="middle" ${HALO} fill="${i===red?'#d00':'#000'}">${lab}</text>`});
  const I=F.init,P=F.st[I.s];s+=`<path d="M${P[0]+I.dx},${P[1]+I.dy} L${P[0]-10},${P[1]-RY}" stroke="#000" marker-end="url(#ar)"/><text x="${P[0]+I.dx-4}" y="${P[1]+I.dy-4}" font-size="12" text-anchor="middle">${I.t}</text>`;
  Object.entries(F.st).forEach(([n,[x,y]])=>s+=`<ellipse cx="${x}" cy="${y}" rx="${RX}" ry="${RY}" fill="#b9dcf5"/><text x="${x}" y="${y+4}" font-size="13" text-anchor="middle">${n}</text>`);
  return `<svg width="${F.w}" height="${F.h}" viewBox="0 0 ${F.w} ${F.h}" style="max-width:100%">${s}</svg>`}
@@ -609,7 +613,10 @@ function inp(i,k,show){const q=S.qs[i],f=q.fields[k],a=S.ans[i][k],r=show&&fOK(f
 function qBody(i,show){
  const q=S.qs[i],a=S.ans[i];let h=q.html?`<div class="qt">${q.html}</div>`:'';
  if(q.type==='mc'){
-  h+=q.options.map((o,k)=>`<label class="opt"><input type="radio" name="q${i}" ${a===k?'checked':''} ${show?'disabled':''} onchange="S.ans[${i}]=${k};mark(${i})"><span>${o}${show&&k===q.correct?' <span class="ok mark">✓</span>':''}${show&&a===k&&k!==q.correct?' <span class="bad mark">✗</span>':''}</span></label>`).join('');
+  h+=q.options.map((o,k)=>{const mk=`${show&&k===q.correct?' <span class="ok mark">✓</span>':''}${show&&a===k&&k!==q.correct?' <span class="bad mark">✗</span>':''}`;
+   // u obrázků písmeno a značka ✓/✗ před obrázkem, aby bylo jasné, ke které možnosti patří
+   if(o.startsWith('<svg'))return `<label class="opt svgo${show&&k===q.correct?' good':''}"><input type="radio" name="q${i}" ${a===k?'checked':''} ${show?'disabled':''} onchange="S.ans[${i}]=${k};mark(${i})"><span><b class="ol">${String.fromCharCode(65+k)}.</b>${mk}${o}</span></label>`;
+   return `<label class="opt"><input type="radio" name="q${i}" ${a===k?'checked':''} ${show?'disabled':''} onchange="S.ans[${i}]=${k};mark(${i})"><span>${o}${mk}</span></label>`}).join('');
   if(show&&!isRight(i))h+=`<div class="fb">Správná odpověď: <b>${q.options[q.correct].startsWith('<svg')?String.fromCharCode(65+q.correct)+' (označená ✓)':q.options[q.correct]}</b></div>`;
  }else if(q.type==='multi'){
   h+=q.options.map((o,k)=>{const c=q.correctSet.includes(k);return `<label class="opt"><input type="checkbox" ${a[k]?'checked':''} ${show?'disabled':''} onchange="S.ans[${i}][${k}]=this.checked;mark(${i})"><span>${o}${show&&c?' <span class="ok mark">✓</span>':''}${show&&a[k]&&!c?' <span class="bad mark">✗</span>':''}</span></label>`}).join('');
